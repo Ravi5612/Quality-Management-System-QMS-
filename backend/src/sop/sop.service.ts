@@ -1,0 +1,491 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { SOP_SCENARIOS, SopScenario } from './sop.data';
+
+export interface ChatRequestDto {
+  message: string;
+  scenarioId?: string;
+  lastScenarioId?: string;
+  customerName?: string;
+  productName?: string;
+  orderId?: string;
+  incidentId?: string;
+  agentName?: string;
+  imageBase64?: string;
+  imageMimeType?: string;
+}
+
+export interface ExtractedCaseFields {
+  customerName?: string | null;
+  orderId?: string | null;
+  productName?: string | null;
+  incidentId?: string | null;
+  agentName?: string | null;
+}
+
+export interface ChatResponseDto {
+  reply: string;
+  scenarioId: string;
+  category: string;
+  scenario: string;
+  mandatoryChecks: string[];
+  agentGuidance: string[];
+  emailSubject: string;
+  emailTemplate: string;
+  imageSummary?: string;
+  extracted?: ExtractedCaseFields;
+  usedAi?: boolean;
+  availableScenarios?: { id: string; category: string; scenario: string }[];
+}
+
+interface GeminiClassificationResult {
+  intent: 'greeting' | 'sop_match' | 'update_details' | 'general_chat';
+  scenarioId?: string | null;
+  conversationalReply?: string | null;
+  imageSummary?: string | null;
+  requestedLanguage?: string | null;
+  extracted?: ExtractedCaseFields;
+}
+
+@Injectable()
+export class SopService {
+  private readonly logger = new Logger(SopService.name);
+
+  getScenarios() {
+    return SOP_SCENARIOS.map((s) => ({
+      id: s.id,
+      category: s.category,
+      scenario: s.scenario,
+    }));
+  }
+
+  async generateGuidanceAndTemplate(
+    dto: ChatRequestDto,
+  ): Promise<ChatResponseDto> {
+    const rawMessage = (dto.message || '').trim();
+    const query = rawMessage.toLowerCase();
+    const hasImage = Boolean(dto.imageBase64?.trim());
+
+    if (dto.scenarioId) {
+      const explicit = SOP_SCENARIOS.find((s) => s.id === dto.scenarioId);
+      if (explicit) {
+        return this.buildSopResponse(explicit, dto, false);
+      }
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY?.trim().replace(
+      /^["']|["']$/g,
+      '',
+    );
+    if (apiKey && (rawMessage || hasImage)) {
+      const aiResult = await this.classifyWithGemini(
+        rawMessage || 'Analyze this uploaded image and guide me per SOP.',
+        apiKey,
+        dto.lastScenarioId,
+        hasImage
+          ? {
+              base64: dto.imageBase64!.trim(),
+              mimeType: dto.imageMimeType?.trim() || 'image/jpeg',
+            }
+          : undefined,
+      );
+
+      if (aiResult) {
+        const extracted: ExtractedCaseFields = {
+          customerName: aiResult.extracted?.customerName?.trim() || undefined,
+          orderId: aiResult.extracted?.orderId?.trim() || undefined,
+          productName: aiResult.extracted?.productName?.trim() || undefined,
+          incidentId: aiResult.extracted?.incidentId?.trim() || undefined,
+          agentName: aiResult.extracted?.agentName?.trim() || undefined,
+        };
+
+        const resolvedScenarioId =
+          aiResult.intent === 'update_details'
+            ? aiResult.scenarioId || dto.lastScenarioId
+            : aiResult.scenarioId;
+
+        if (
+          (aiResult.intent === 'sop_match' ||
+            aiResult.intent === 'update_details') &&
+          resolvedScenarioId
+        ) {
+          const matchedByAi = SOP_SCENARIOS.find(
+            (s) => s.id === resolvedScenarioId,
+          );
+          if (matchedByAi) {
+            // Newly extracted values in follow-up override previous caseContext if provided
+            const mergedDto: ChatRequestDto = {
+              ...dto,
+              customerName:
+                extracted.customerName || dto.customerName?.trim() || undefined,
+              orderId: extracted.orderId || dto.orderId?.trim() || undefined,
+              productName:
+                extracted.productName || dto.productName?.trim() || undefined,
+              incidentId:
+                extracted.incidentId || dto.incidentId?.trim() || undefined,
+              agentName:
+                extracted.agentName || dto.agentName?.trim() || undefined,
+            };
+            const response = this.buildSopResponse(
+              matchedByAi,
+              mergedDto,
+              true,
+              aiResult.imageSummary?.trim() || undefined,
+              extracted,
+            );
+
+            const targetLang = aiResult.requestedLanguage?.trim().toLowerCase();
+            if (targetLang && targetLang !== 'english') {
+              return this.translateSopResponse(
+                response,
+                aiResult.requestedLanguage!.trim(),
+                apiKey,
+              );
+            }
+
+            return response;
+          }
+        }
+
+        if (
+          aiResult.intent === 'greeting' ||
+          aiResult.intent === 'general_chat'
+        ) {
+          return {
+            reply:
+              aiResult.conversationalReply?.trim() ||
+              "Hello! I'm your Planet X QMS Assistant. Share any customer query, screenshot, or scenario and I'll provide the mandatory checks and email template.",
+            scenarioId: aiResult.intent,
+            category: 'General',
+            scenario: aiResult.intent === 'greeting' ? 'Greeting' : 'Assistant',
+            mandatoryChecks: [],
+            agentGuidance: [],
+            emailSubject: '',
+            emailTemplate: '',
+            imageSummary: aiResult.imageSummary?.trim() || undefined,
+            usedAi: true,
+          };
+        }
+      }
+    }
+
+    if (!hasImage && this.isGreeting(query)) {
+      return {
+        reply:
+          "Hello! I'm your Planet X QMS Assistant. Tell me the customer's issue or upload a screenshot, and I'll provide the mandatory quality checks, advisor steps, and a ready-to-copy email template.",
+        scenarioId: 'greeting',
+        category: 'General',
+        scenario: 'Greeting',
+        mandatoryChecks: [],
+        agentGuidance: [],
+        emailSubject: '',
+        emailTemplate: '',
+        usedAi: false,
+      };
+    }
+
+    const matched = this.findBestMatch(query);
+    if (!matched) {
+      const scenarioList = SOP_SCENARIOS.map((s) => `• ${s.scenario}`).join(
+        '\n',
+      );
+      return {
+        reply: hasImage
+          ? `I couldn't read or match the uploaded image automatically right now. Please add a short description of the issue using one of these scenarios:\n\n${scenarioList}`
+          : `I couldn't match a specific SOP scenario for "${rawMessage}". Please describe the customer's issue using one of these scenarios:\n\n${scenarioList}`,
+        scenarioId: 'unmatched',
+        category: 'General',
+        scenario: 'Clarification Needed',
+        mandatoryChecks: [],
+        agentGuidance: [],
+        emailSubject: '',
+        emailTemplate: '',
+        usedAi: false,
+        availableScenarios: this.getScenarios(),
+      };
+    }
+
+    return this.buildSopResponse(matched, dto, false);
+  }
+
+  private buildSopResponse(
+    matched: SopScenario,
+    dto: ChatRequestDto,
+    usedAi: boolean,
+    imageSummary?: string,
+    extracted?: ExtractedCaseFields,
+  ): ChatResponseDto {
+    return {
+      reply: `Matched SOP: ${matched.category} — ${matched.scenario}. Review the mandatory quality checks below and copy the ready-to-send email template.`,
+      scenarioId: matched.id,
+      category: matched.category,
+      scenario: matched.scenario,
+      mandatoryChecks: matched.mandatoryChecks,
+      agentGuidance: matched.agentGuidance,
+      emailSubject: this.interpolate(matched.emailSubject, dto),
+      emailTemplate: this.interpolate(matched.emailTemplate, dto),
+      imageSummary,
+      extracted,
+      usedAi,
+    };
+  }
+
+  private async classifyWithGemini(
+    message: string,
+    apiKey: string,
+    lastScenarioId?: string,
+    image?: { base64: string; mimeType: string },
+  ): Promise<GeminiClassificationResult | null> {
+    const preferredModel =
+      process.env.GEMINI_MODEL?.trim().replace(/^["']|["']$/g, '') ||
+      'gemini-3.5-flash-lite';
+    const modelsToTry = Array.from(
+      new Set([
+        preferredModel,
+        'gemini-3.5-flash-lite',
+        'gemini-flash-latest',
+        'gemini-2.5-flash-lite',
+      ]),
+    );
+
+    const scenarioCatalog = SOP_SCENARIOS.map(
+      (s) => `- "${s.id}": ${s.category} -> ${s.scenario}`,
+    ).join('\n');
+
+    const systemPrompt = `You are the Planet X QMS Assistant for Myntra customer support advisors.
+Analyze the advisor's message AND any attached screenshot/photo carefully.
+If an image is attached, read all visible text/details (Order ID, Incident ID, Product Name, Customer Name, tracking status, error message, defect, barcode, seal tag, or refund SMS) and summarize what you see in "imageSummary".
+
+Current active scenario in this chat: ${lastScenarioId ? `"${lastScenarioId}"` : 'none'}.
+
+Classify into one of:
+1. "greeting": casual hello/hi/how are you/thanks (when no image/issue).
+2. "sop_match": matches one of the SOP scenarios below (from text, Hinglish, customer email, or uploaded image).
+3. "update_details": advisor is asking to update/fill template fields (e.g., "customer name ruupa dal do", "regards me roshan dal do", "product id 12345", "order id ...", "incident id ...") for the active scenario "${lastScenarioId || ''}".
+4. "general_chat": general question or image that doesn't match an SOP scenario—still explain what you read in the image in "conversationalReply".
+
+Available SOP scenarios:
+${scenarioCatalog}
+
+If "sop_match" or "update_details", pick the exact best "scenarioId" (or keep "${lastScenarioId || ''}" for update_details), detect if the advisor requested a specific output language in "requestedLanguage" (e.g., "Hindi", "Hinglish", or "English" if not specified), and extract any customerName, orderId, productName, incidentId (e.g. IN...), or agentName (for Regards/signature) from the text or image.
+If "greeting" or "general_chat", write a helpful "conversationalReply" guiding the advisor.
+
+Respond ONLY with valid JSON matching this schema:
+{
+  "intent": "greeting" | "sop_match" | "update_details" | "general_chat",
+  "scenarioId": string | null,
+  "conversationalReply": string | null,
+  "imageSummary": string | null,
+  "requestedLanguage": string | null,
+  "extracted": {
+    "customerName": string | null,
+    "orderId": string | null,
+    "productName": string | null,
+    "incidentId": string | null,
+    "agentName": string | null
+  }
+}`;
+
+    const parts: Array<
+      | { text: string }
+      | { inlineData: { mimeType: string; data: string } }
+    > = [{ text: `${systemPrompt}\n\nAdvisor Input:\n${message}` }];
+
+    if (image?.base64) {
+      parts.push({
+        inlineData: {
+          mimeType: image.mimeType,
+          data: image.base64,
+        },
+      });
+    }
+
+    for (const model of modelsToTry) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [
+              {
+                role: 'user',
+                parts,
+              },
+            ],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json',
+            },
+          }),
+        });
+
+        if (response.status === 404) {
+          this.logger.warn(`Gemini model "${model}" returned 404; trying next.`);
+          continue;
+        }
+
+        if (!response.ok) {
+          const errBody = await response.text().catch(() => '');
+          this.logger.warn(
+            `Gemini API returned HTTP ${response.status} (${errBody.slice(0, 200)}); falling back to local SOP matcher.`,
+          );
+          return null;
+        }
+
+        const data = (await response.json()) as {
+          candidates?: Array<{
+            content?: { parts?: Array<{ text?: string }> };
+          }>;
+        };
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) return null;
+
+        return JSON.parse(rawText) as GeminiClassificationResult;
+      } catch (error) {
+        this.logger.warn(
+          `Gemini classification failed (${error instanceof Error ? error.message : 'unknown error'}); falling back to local SOP matcher.`,
+        );
+        return null;
+      }
+    }
+
+    return null;
+  }
+
+  private async translateSopResponse(
+    base: ChatResponseDto,
+    targetLanguage: string,
+    apiKey: string,
+  ): Promise<ChatResponseDto> {
+    const model =
+      process.env.GEMINI_MODEL?.trim().replace(/^["']|["']$/g, '') ||
+      'gemini-3.5-flash-lite';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    // STRICT RULE: Email templates (emailSubject & emailTemplate) must ALWAYS stay in English.
+    // Only advisor-facing guidance (mandatoryChecks & agentGuidance) is translated.
+    const prompt = `Translate ONLY the advisor guidance ("mandatoryChecks" and "agentGuidance") into ${targetLanguage} so the advisor understands the steps clearly.
+CRITICAL RULES:
+- Keep all numbers, timelines (e.g., 24-48 hours, 48 hours, 3-5 days, 5 MB, 100/101/U), and brand/system terms (SA, Task, INC, Packet ID, Return ID, MyOrders, SDA, OFD, 3PL, ML/FKL, Myntra) intact.
+- Return ONLY valid JSON with keys: "mandatoryChecks" (string[]), "agentGuidance" (string[]).
+
+Input JSON:
+${JSON.stringify({
+  mandatoryChecks: base.mandatoryChecks,
+  agentGuidance: base.agentGuidance,
+})}`;
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: 'application/json',
+          },
+        }),
+      });
+
+      if (!response.ok) return base;
+
+      const data = (await response.json()) as {
+        candidates?: Array<{
+          content?: { parts?: Array<{ text?: string }> };
+        }>;
+      };
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) return base;
+
+      const translated = JSON.parse(rawText) as {
+        mandatoryChecks?: string[];
+        agentGuidance?: string[];
+      };
+
+      return {
+        ...base,
+        mandatoryChecks: translated.mandatoryChecks?.length
+          ? translated.mandatoryChecks
+          : base.mandatoryChecks,
+        agentGuidance: translated.agentGuidance?.length
+          ? translated.agentGuidance
+          : base.agentGuidance,
+        // Always keep Email Subject and Body strictly in English
+        emailSubject: base.emailSubject,
+        emailTemplate: base.emailTemplate,
+      };
+    } catch {
+      return base;
+    }
+  }
+
+  private isGreeting(query: string): boolean {
+    const greetings = [
+      'hi',
+      'hii',
+      'hlo',
+      'hello',
+      'hey',
+      'how are you',
+      'how r u',
+      'hlo how are u',
+      'hi how are you',
+      'good morning',
+      'good afternoon',
+      'good evening',
+      'thanks',
+      'thank you',
+      'ok',
+      'okay',
+    ];
+    return greetings.some(
+      (g) =>
+        query === g || query.startsWith(`${g} `) || query.endsWith(` ${g}`),
+    );
+  }
+
+  private findBestMatch(query: string): SopScenario | undefined {
+    if (!query) return undefined;
+
+    let bestScenario: SopScenario | undefined;
+    let bestScore = 0;
+
+    for (const item of SOP_SCENARIOS) {
+      let score = 0;
+
+      if (query.includes(item.scenario.toLowerCase())) {
+        score += 10;
+      }
+
+      for (const kw of item.keywords) {
+        if (query.includes(kw)) {
+          score += kw.includes(' ') ? 4 : 2;
+        }
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestScenario = item;
+      }
+    }
+
+    return bestScore > 0 ? bestScenario : undefined;
+  }
+
+  private interpolate(template: string, dto: ChatRequestDto): string {
+    const customerName = dto.customerName?.trim() || '[Customer Name]';
+    const productName = dto.productName?.trim() || '[Product Name]';
+    const orderId = dto.orderId?.trim() || '[Order ID]';
+    const incidentId = dto.incidentId?.trim() || '[Incident ID]';
+    const agentName = dto.agentName?.trim() || 'Advisor';
+
+    return template
+      .replaceAll('{{customerName}}', customerName)
+      .replaceAll('{{productName}}', productName)
+      .replaceAll('{{orderId}}', orderId)
+      .replaceAll('{{incidentId}}', incidentId)
+      .replaceAll('{{agentName}}', agentName);
+  }
+}

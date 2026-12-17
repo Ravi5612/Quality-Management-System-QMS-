@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { withBasePath } from "./types/chat";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,11 +21,11 @@ export const metadata: Metadata = {
   description: "Enterprise Quality Management System & AI Assistant",
   icons: {
     icon: [
-      { url: "/sidebar-logo.webp", type: "image/webp" },
-      { url: "/dr-it-logo-transparent.png", type: "image/png" },
+      { url: withBasePath("/sidebar-logo.webp"), type: "image/webp" },
+      { url: withBasePath("/dr-it-logo-transparent.png"), type: "image/png" },
     ],
-    shortcut: "/sidebar-logo.webp",
-    apple: "/sidebar-logo.webp",
+    shortcut: withBasePath("/sidebar-logo.webp"),
+    apple: withBasePath("/sidebar-logo.webp"),
   },
 };
 

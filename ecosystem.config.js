@@ -1,0 +1,41 @@
+module.exports = {
+  apps: [
+    {
+      name: 'qms-backend',
+      cwd: './backend',
+      script: 'dist/main.js',
+      instances: 1,
+      exec_mode: 'fork',
+      max_memory_restart: '500M',
+      autorestart: true,
+      watch: false,
+      env: {
+        NODE_ENV: 'production',
+        PORT: 3003,
+      },
+      error_file: './logs/qms-backend-err.log',
+      out_file: './logs/qms-backend-out.log',
+      merge_logs: true,
+      time: true,
+    },
+    {
+      name: 'qms-frontend',
+      cwd: './frontend',
+      script: 'node_modules/next/dist/bin/next',
+      args: 'start -p 3002',
+      instances: 1,
+      exec_mode: 'fork',
+      max_memory_restart: '500M',
+      autorestart: true,
+      watch: false,
+      env: {
+        NODE_ENV: 'production',
+        PORT: 3002,
+      },
+      error_file: './logs/qms-frontend-err.log',
+      out_file: './logs/qms-frontend-out.log',
+      merge_logs: true,
+      time: true,
+    },
+  ],
+};

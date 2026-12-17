@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Conversation } from "../types/chat";
+import { Conversation, withBasePath } from "../types/chat";
 
 interface SidebarProps {
   conversations: Conversation[];
@@ -43,7 +43,7 @@ export function Sidebar({
         <div className="relative flex items-center justify-between border-b border-slate-800/80 px-4 py-4">
           <div className="flex items-center gap-3">
             <Image
-              src="/dr-it-logo-transparent.png"
+              src={withBasePath("/dr-it-logo-transparent.png")}
               alt="Planet X Logo"
               width={36}
               height={36}

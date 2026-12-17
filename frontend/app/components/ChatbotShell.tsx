@@ -7,6 +7,7 @@ import {
   Conversation,
   Message,
   SelectedImage,
+  withBasePath,
 } from "../types/chat";
 import { ChatInput } from "./ChatInput";
 import { ChatMessage } from "./ChatMessage";
@@ -396,7 +397,7 @@ export function ChatbotShell() {
 
                 <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <Image
-                    src="/dr-it-logo-transparent.png"
+                    src={withBasePath("/dr-it-logo-transparent.png")}
                     alt="Planet X Logo"
                     width={48}
                     height={48}

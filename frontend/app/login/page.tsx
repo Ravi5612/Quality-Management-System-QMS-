@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { withBasePath } from "../types/chat";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -63,7 +64,7 @@ export default function LoginPage() {
         {/* Left Branding Panel */}
         <div className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-slate-950 p-8 text-white md:flex">
           <Image
-            src="/login-illustration.jpg"
+            src={withBasePath("/login-illustration.jpg")}
             alt="Planet X QMS Workspace"
             fill
             className="object-cover opacity-45"
@@ -80,7 +81,7 @@ export default function LoginPage() {
           {/* Top Brand */}
           <div className="relative z-10 flex items-center gap-3.5 pl-2">
             <Image
-              src="/dr-it-logo-transparent.png"
+              src={withBasePath("/dr-it-logo-transparent.png")}
               alt="Planet X Logo"
               width={40}
               height={40}
@@ -192,7 +193,7 @@ export default function LoginPage() {
           {/* Mobile Logo Header */}
           <div className="mb-6 flex items-center gap-3 md:hidden">
             <Image
-              src="/dr-it-logo-transparent.png"
+              src={withBasePath("/dr-it-logo-transparent.png")}
               alt="Planet X Logo"
               width={36}
               height={36}

@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import { withBasePath } from "../types/chat";
 
 export function TypingIndicator() {
   return (
     <div className="flex w-full items-start gap-3.5">
       <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-1 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
         <Image
-          src="/dr-it-logo-transparent.png"
+          src={withBasePath("/dr-it-logo-transparent.png")}
           alt="Planet X AI"
           width={24}
           height={24}

@@ -148,13 +148,15 @@ export class SopService {
 
         if (
           aiResult.intent === 'greeting' ||
-          aiResult.intent === 'general_chat'
+          aiResult.intent === 'general_chat' ||
+          !resolvedScenarioId
         ) {
           return {
             reply:
               aiResult.conversationalReply?.trim() ||
-              "Hello! I'm your Planet X QMS Assistant. Share any customer query, screenshot, or scenario and I'll provide the mandatory checks and email template.",
-            scenarioId: aiResult.intent,
+              "Namaste! Main Planet X QMS Assistant hoon. Customer ki problem batayein (jaise Delayed Delivery, Wrong Product, Missing Product, Pickup Delayed, Refund Bank Details) ya screenshot bhejein—main aapko SOP checks aur ready-to-copy email template dunga.",
+            scenarioId:
+              aiResult.intent === 'greeting' ? 'greeting' : 'general_chat',
             category: 'General',
             scenario: aiResult.intent === 'greeting' ? 'Greeting' : 'Assistant',
             mandatoryChecks: [],

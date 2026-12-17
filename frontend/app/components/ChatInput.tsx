@@ -209,11 +209,9 @@ export function ChatInput({
           </button>
         </div>
 
-        <p className="mt-2 text-center text-xs text-slate-400 dark:text-zinc-500">
-          <kbd className="font-mono font-medium">Enter</kbd> to send ·{" "}
-          <kbd className="font-mono font-medium">Shift + Enter</kbd> new line ·{" "}
-          <kbd className="font-mono font-medium">Ctrl + V</kbd> or icon to
-          attach screenshot
+        <p className="mt-2 text-center text-xs text-amber-600 dark:text-amber-400">
+          QMS AI can make mistakes — please review all details carefully before
+          sending anything to the customer.
         </p>
       </div>
     </div>

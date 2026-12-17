@@ -170,7 +170,7 @@ export default function LoginPage() {
           </div>
 
           <p className="relative z-10 text-[11px] text-slate-400">
-            &copy; {new Date().getFullYear()} Planet X. All rights reserved.
+            &copy; 2026 Planet X. All rights reserved.
           </p>
         </div>
 

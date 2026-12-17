@@ -30,13 +30,18 @@ function createEmptyConversation(): Conversation {
   };
 }
 
+const INITIAL_CONVERSATION: Conversation = {
+  id: "initial-chat",
+  title: "New Chat",
+  updatedAt: "",
+  messages: [],
+};
+
 export function ChatbotShell() {
-  const [conversations, setConversations] = useState<Conversation[]>(() => [
-    createEmptyConversation(),
+  const [conversations, setConversations] = useState<Conversation[]>([
+    INITIAL_CONVERSATION,
   ]);
-  const [activeId, setActiveId] = useState<string>(
-    () => conversations[0]?.id ?? "",
-  );
+  const [activeId, setActiveId] = useState<string>(INITIAL_CONVERSATION.id);
   const [input, setInput] = useState("");
   const [selectedImage, setSelectedImage] = useState<SelectedImage | null>(
     null,
@@ -313,8 +318,8 @@ export function ChatbotShell() {
               type="button"
               onClick={() => setShowCaseBar((prev) => !prev)}
               className={`rounded-xl border px-3 py-1.5 text-xs font-medium shadow-2xs transition ${showCaseBar
-                  ? "border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                ? "border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
+                : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                 }`}
             >
               {showCaseBar ? "Hide Case Details" : "Case Details"}

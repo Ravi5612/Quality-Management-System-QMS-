@@ -125,6 +125,31 @@ export class SopService {
               agentName:
                 extracted.agentName || dto.agentName?.trim() || undefined,
             };
+            const wantsSkip =
+              /\b(skip|without details|placeholder|direct|bina details)\b/i.test(
+                rawMessage,
+              );
+            const missingRequired =
+              !mergedDto.customerName || !mergedDto.agentName;
+            const isFollowUpForSameScenario =
+              dto.lastScenarioId === matchedByAi.id;
+
+            // Ask for missing Case Details first (once per scenario) before generating template
+            if (
+              aiResult.intent === 'sop_match' &&
+              missingRequired &&
+              !wantsSkip &&
+              !isFollowUpForSameScenario
+            ) {
+              return this.buildAskDetailsResponse(
+                matchedByAi,
+                mergedDto,
+                extracted,
+                aiResult.imageSummary?.trim() || undefined,
+                true,
+              );
+            }
+
             const response = this.buildSopResponse(
               matchedByAi,
               mergedDto,
@@ -207,6 +232,35 @@ export class SopService {
     }
 
     return this.buildSopResponse(matched, dto, false);
+  }
+
+  private buildAskDetailsResponse(
+    matched: SopScenario,
+    dto: ChatRequestDto,
+    extracted?: ExtractedCaseFields,
+    imageSummary?: string,
+    usedAi = true,
+  ): ChatResponseDto {
+    const missing: string[] = [];
+    if (!dto.customerName?.trim()) missing.push('• Customer Name');
+    if (!dto.agentName?.trim()) missing.push('• Your Name (Advisor / Regards)');
+    if (!dto.orderId?.trim()) missing.push('• Order ID (optional)');
+    if (!dto.productName?.trim()) missing.push('• Product Name (optional)');
+    if (!dto.incidentId?.trim()) missing.push('• Incident ID (optional)');
+
+    return {
+      reply: `I have identified the scenario: ${matched.category} — ${matched.scenario}.\n\nPlease provide the following details so I can generate a complete, ready-to-copy email template (or type "skip" to generate with placeholders):\n\n${missing.join('\n')}`,
+      scenarioId: matched.id,
+      category: matched.category,
+      scenario: matched.scenario,
+      mandatoryChecks: [],
+      agentGuidance: [],
+      emailSubject: '',
+      emailTemplate: '',
+      imageSummary,
+      extracted,
+      usedAi,
+    };
   }
 
   private buildSopResponse(

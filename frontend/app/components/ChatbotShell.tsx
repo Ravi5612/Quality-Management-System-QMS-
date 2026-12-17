@@ -54,7 +54,7 @@ export function ChatbotShell() {
     orderId: "",
     productName: "",
     incidentId: "",
-    agentName: "Mandeep",
+    agentName: "",
   });
 
   const messagesEndRef = useRef<HTMLDivElement>(null);

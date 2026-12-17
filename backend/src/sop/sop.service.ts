@@ -244,6 +244,7 @@ export class SopService {
         'gemini-3.5-flash-lite',
         'gemini-flash-latest',
         'gemini-2.5-flash-lite',
+        'gemini-2.5-flash',
       ]),
     );
 
@@ -320,8 +321,14 @@ Respond ONLY with valid JSON matching this schema:
           }),
         });
 
-        if (response.status === 404) {
-          this.logger.warn(`Gemini model "${model}" returned 404; trying next.`);
+        if (
+          response.status === 404 ||
+          response.status === 503 ||
+          response.status === 429
+        ) {
+          this.logger.warn(
+            `Gemini model "${model}" returned HTTP ${response.status}; trying next model.`,
+          );
           continue;
         }
 

@@ -48,7 +48,6 @@ export function ChatbotShell() {
   );
   const [isGenerating, setIsGenerating] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [showCaseBar, setShowCaseBar] = useState(false);
   const [caseContext, setCaseContext] = useState<CaseContext>({
     customerName: "",
     orderId: "",
@@ -314,16 +313,6 @@ export function ChatbotShell() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowCaseBar((prev) => !prev)}
-              className={`rounded-xl border px-3 py-1.5 text-xs font-medium shadow-2xs transition ${showCaseBar
-                ? "border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
-                : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
-                }`}
-            >
-              {showCaseBar ? "Hide Case Details" : "Case Details"}
-            </button>
             {messages.length > 0 && (
               <button
                 type="button"
@@ -335,59 +324,6 @@ export function ChatbotShell() {
             )}
           </div>
         </header>
-
-        {/* Collapsible Case Details Bar */}
-        {showCaseBar && (
-          <div className="border-b border-slate-200/80 bg-slate-50/90 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/70 sm:px-6">
-            <div className="mx-auto grid max-w-5xl grid-cols-2 gap-2.5 sm:grid-cols-5">
-              <input
-                type="text"
-                placeholder="Customer Name"
-                value={caseContext.customerName}
-                onChange={(e) =>
-                  setCaseContext((p) => ({ ...p, customerName: e.target.value }))
-                }
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-red-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-              />
-              <input
-                type="text"
-                placeholder="Order ID"
-                value={caseContext.orderId}
-                onChange={(e) =>
-                  setCaseContext((p) => ({ ...p, orderId: e.target.value }))
-                }
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-red-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-              />
-              <input
-                type="text"
-                placeholder="Product Name"
-                value={caseContext.productName}
-                onChange={(e) =>
-                  setCaseContext((p) => ({ ...p, productName: e.target.value }))
-                }
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-red-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-              />
-              <input
-                type="text"
-                placeholder="Incident ID (IN...)"
-                value={caseContext.incidentId}
-                onChange={(e) =>
-                  setCaseContext((p) => ({ ...p, incidentId: e.target.value }))
-                }
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-red-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-              />
-              <input
-                type="text"
-                placeholder="Advisor Name"
-                value={caseContext.agentName}
-                onChange={(e) =>
-                  setCaseContext((p) => ({ ...p, agentName: e.target.value }))
-                }
-                className="col-span-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-red-500 focus:outline-none sm:col-span-1 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-              />
-            </div>
-          </div>
-        )}
 
         {/* Messages Area */}
         <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">

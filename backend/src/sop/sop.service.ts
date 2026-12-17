@@ -260,7 +260,7 @@ Current active scenario in this chat: ${lastScenarioId ? `"${lastScenarioId}"` :
 Classify into one of:
 1. "greeting": casual hello/hi/how are you/thanks (when no image/issue).
 2. "sop_match": matches one of the SOP scenarios below (from text, Hinglish, customer email, or uploaded image).
-3. "update_details": advisor is asking to update/fill template fields (e.g., "customer name ruupa dal do", "regards me roshan dal do", "product id 12345", "order id ...", "incident id ...") for the active scenario "${lastScenarioId || ''}".
+3. "update_details": advisor is asking to update/fill template fields (e.g., "customer name ruupa dal do", "regards me roshan dal do", "product id 12345", "order id ...", "incident id ...") OR asking to translate/explain the active scenario in another language (e.g., "hindi m batao", "hindi me samjhao", "in hindi", "hinglish me batao") for the active scenario "${lastScenarioId || ''}".
 4. "general_chat": general question or image that doesn't match an SOP scenario—still explain what you read in the image in "conversationalReply".
 
 Available SOP scenarios:

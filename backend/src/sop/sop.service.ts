@@ -239,14 +239,13 @@ export class SopService {
   ): Promise<GeminiClassificationResult | null> {
     const preferredModel =
       process.env.GEMINI_MODEL?.trim().replace(/^["']|["']$/g, '') ||
-      'gemini-3.5-flash-lite';
+      'gemini-2.5-flash-lite';
     const modelsToTry = Array.from(
       new Set([
-        preferredModel,
-        'gemini-3.5-flash-lite',
-        'gemini-flash-latest',
         'gemini-2.5-flash-lite',
-        'gemini-2.5-flash',
+        preferredModel,
+        'gemini-flash-latest',
+        'gemini-3.5-flash-lite',
       ]),
     );
 
@@ -309,6 +308,7 @@ Respond ONLY with valid JSON matching this schema:
         const response = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(8000),
           body: JSON.stringify({
             contents: [
               {
@@ -353,9 +353,9 @@ Respond ONLY with valid JSON matching this schema:
         return JSON.parse(rawText) as GeminiClassificationResult;
       } catch (error) {
         this.logger.warn(
-          `Gemini classification failed (${error instanceof Error ? error.message : 'unknown error'}); falling back to local SOP matcher.`,
+          `Gemini model "${model}" failed (${error instanceof Error ? error.message : 'unknown error'}); trying next model.`,
         );
-        return null;
+        continue;
       }
     }
 
@@ -478,6 +478,7 @@ ${JSON.stringify({
         bestScore = score;
         bestScenario = item;
       }
+      
     }
 
     return bestScore > 0 ? bestScenario : undefined;

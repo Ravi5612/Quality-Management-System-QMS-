@@ -21,6 +21,12 @@ export interface CaseContext {
   agentName: string;
 }
 
+export interface RelatedScenario {
+  id: string;
+  category: string;
+  scenario: string;
+}
+
 export interface SopStructuredReply {
   scenarioId?: string;
   category?: string;
@@ -30,6 +36,7 @@ export interface SopStructuredReply {
   emailSubject?: string;
   emailTemplate?: string;
   imageSummary?: string;
+  relatedScenarios?: RelatedScenario[];
 }
 
 export interface Message extends SopStructuredReply {

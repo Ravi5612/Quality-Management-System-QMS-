@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { Message, withBasePath } from "../types/chat";
+import { Message, RelatedScenario, withBasePath } from "../types/chat";
 
 interface ChatMessageProps {
   message: Message;
+  onSelectScenario?: (scenario: RelatedScenario) => void;
 }
 
-export function ChatMessage({ message }: ChatMessageProps) {
+export function ChatMessage({ message, onSelectScenario }: ChatMessageProps) {
   const [copiedText, setCopiedText] = useState<"msg" | "email" | null>(null);
   const isUser = message.role === "user";
 
@@ -192,6 +193,31 @@ export function ChatMessage({ message }: ChatMessageProps) {
                 </pre>
               </div>
             )}
+            {/* Related / Matching Scenarios */}
+            {message.relatedScenarios &&
+              message.relatedScenarios.length > 0 &&
+              onSelectScenario && (
+                <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                  <p className="mb-2 text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-zinc-300">
+                    Related / Matching Cases (Click to switch)
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {message.relatedScenarios.map((rel) => (
+                      <button
+                        key={rel.id}
+                        type="button"
+                        onClick={() => onSelectScenario(rel)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 shadow-2xs transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-red-800 dark:hover:bg-red-950/40 dark:hover:text-red-300"
+                      >
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-zinc-800 dark:text-zinc-400">
+                          {rel.category}
+                        </span>
+                        <span>{rel.scenario}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
           </div>
         ) : (
           <div
@@ -218,6 +244,31 @@ export function ChatMessage({ message }: ChatMessageProps) {
               </div>
             )}
             {message.content}
+            {!isUser &&
+              message.relatedScenarios &&
+              message.relatedScenarios.length > 0 &&
+              onSelectScenario && (
+                <div className="mt-3 border-t border-slate-200/80 pt-3 dark:border-zinc-800">
+                  <p className="mb-2 text-xs font-bold tracking-wide text-slate-600 uppercase dark:text-zinc-400">
+                    Related / Matching Cases (Click to select)
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {message.relatedScenarios.map((rel) => (
+                      <button
+                        key={rel.id}
+                        type="button"
+                        onClick={() => onSelectScenario(rel)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-red-800 dark:hover:bg-red-950/40 dark:hover:text-red-300"
+                      >
+                        <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-700">
+                          {rel.category}
+                        </span>
+                        <span>{rel.scenario}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
           </div>
         )}
 

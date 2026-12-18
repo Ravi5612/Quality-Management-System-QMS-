@@ -6,6 +6,7 @@ import {
   CaseContext,
   Conversation,
   Message,
+  RelatedScenario,
   SelectedImage,
   withBasePath,
 } from "../types/chat";
@@ -117,6 +118,7 @@ export function ChatbotShell() {
   const fetchSopGuidance = async (
     text: string,
     image?: SelectedImage | null,
+    explicitScenarioId?: string,
   ): Promise<Partial<Message>> => {
     const apiBase =
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
@@ -127,6 +129,7 @@ export function ChatbotShell() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: text,
+          scenarioId: explicitScenarioId,
           lastScenarioId,
           customerName: caseContext.customerName,
           orderId: caseContext.orderId,
@@ -148,6 +151,7 @@ export function ChatbotShell() {
           emailSubject?: string;
           emailTemplate?: string;
           imageSummary?: string;
+          relatedScenarios?: RelatedScenario[];
           extracted?: {
             customerName?: string | null;
             orderId?: string | null;
@@ -177,6 +181,7 @@ export function ChatbotShell() {
           emailSubject: data.emailSubject,
           emailTemplate: data.emailTemplate,
           imageSummary: data.imageSummary,
+          relatedScenarios: data.relatedScenarios,
         };
       }
     } catch {
@@ -189,7 +194,10 @@ export function ChatbotShell() {
     };
   };
 
-  const sendMessage = async (overrideText?: string) => {
+  const sendMessage = async (
+    overrideText?: string,
+    explicitScenarioId?: string,
+  ) => {
     const trimmed = (overrideText ?? input).trim();
     const attachedImage = overrideText ? null : selectedImage;
     if ((!trimmed && !attachedImage) || isGenerating || !activeConversation) {
@@ -228,7 +236,11 @@ export function ChatbotShell() {
 
     setIsGenerating(true);
     try {
-      const sopResponse = await fetchSopGuidance(displayText, attachedImage);
+      const sopResponse = await fetchSopGuidance(
+        displayText,
+        attachedImage,
+        explicitScenarioId,
+      );
       const botMsg: Message = {
         id: crypto.randomUUID(),
         role: "assistant",
@@ -242,6 +254,7 @@ export function ChatbotShell() {
         emailSubject: sopResponse.emailSubject,
         emailTemplate: sopResponse.emailTemplate,
         imageSummary: sopResponse.imageSummary,
+        relatedScenarios: sopResponse.relatedScenarios,
       };
 
       setConversations((prev) =>
@@ -362,7 +375,13 @@ export function ChatbotShell() {
             ) : (
               <div className="space-y-5 pb-4">
                 {messages.map((msg) => (
-                  <ChatMessage key={msg.id} message={msg} />
+                  <ChatMessage
+                    key={msg.id}
+                    message={msg}
+                    onSelectScenario={(rel) =>
+                      sendMessage(rel.scenario, rel.id)
+                    }
+                  />
                 ))}
                 {isGenerating && <TypingIndicator />}
                 <div ref={messagesEndRef} />

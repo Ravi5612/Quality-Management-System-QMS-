@@ -22,6 +22,12 @@ export interface ExtractedCaseFields {
   agentName?: string | null;
 }
 
+export interface ScenarioSummary {
+  id: string;
+  category: string;
+  scenario: string;
+}
+
 export interface ChatResponseDto {
   reply: string;
   scenarioId: string;
@@ -34,7 +40,8 @@ export interface ChatResponseDto {
   imageSummary?: string;
   extracted?: ExtractedCaseFields;
   usedAi?: boolean;
-  availableScenarios?: { id: string; category: string; scenario: string }[];
+  relatedScenarios?: ScenarioSummary[];
+  availableScenarios?: ScenarioSummary[];
 }
 
 interface GeminiClassificationResult {
@@ -68,7 +75,29 @@ export class SopService {
     if (dto.scenarioId) {
       const explicit = SOP_SCENARIOS.find((s) => s.id === dto.scenarioId);
       if (explicit) {
-        return this.buildSopResponse(explicit, dto, false);
+        const missingRequired = !dto.customerName?.trim() || !dto.agentName?.trim();
+        const wantsSkip =
+          /\b(skip|without details|placeholder|direct|bina details)\b/i.test(
+            rawMessage,
+          );
+        if (missingRequired && !wantsSkip && dto.lastScenarioId !== explicit.id) {
+          return this.buildAskDetailsResponse(
+            explicit,
+            dto,
+            undefined,
+            undefined,
+            false,
+            query,
+          );
+        }
+        return this.buildSopResponse(
+          explicit,
+          dto,
+          false,
+          undefined,
+          undefined,
+          query,
+        );
       }
     }
 
@@ -147,6 +176,7 @@ export class SopService {
                 extracted,
                 aiResult.imageSummary?.trim() || undefined,
                 true,
+                query,
               );
             }
 
@@ -156,6 +186,7 @@ export class SopService {
               true,
               aiResult.imageSummary?.trim() || undefined,
               extracted,
+              query,
             );
 
             const targetLang = aiResult.requestedLanguage?.trim().toLowerCase();
@@ -231,7 +262,7 @@ export class SopService {
       };
     }
 
-    return this.buildSopResponse(matched, dto, false);
+    return this.buildSopResponse(matched, dto, false, undefined, undefined, query);
   }
 
   private buildAskDetailsResponse(
@@ -240,6 +271,7 @@ export class SopService {
     extracted?: ExtractedCaseFields,
     imageSummary?: string,
     usedAi = true,
+    query = '',
   ): ChatResponseDto {
     const missing: string[] = [];
     if (!dto.customerName?.trim()) missing.push('• Customer Name');
@@ -260,6 +292,7 @@ export class SopService {
       imageSummary,
       extracted,
       usedAi,
+      relatedScenarios: this.findRelatedScenarios(query, matched),
     };
   }
 
@@ -269,6 +302,7 @@ export class SopService {
     usedAi: boolean,
     imageSummary?: string,
     extracted?: ExtractedCaseFields,
+    query = '',
   ): ChatResponseDto {
     return {
       reply: `Matched SOP: ${matched.category} — ${matched.scenario}. Review the mandatory quality checks below and copy the ready-to-send email template.`,
@@ -282,7 +316,38 @@ export class SopService {
       imageSummary,
       extracted,
       usedAi,
+      relatedScenarios: this.findRelatedScenarios(query, matched),
     };
+  }
+
+  private findRelatedScenarios(
+    query: string,
+    primary: SopScenario,
+  ): ScenarioSummary[] {
+    const q = query.toLowerCase();
+    const scored = SOP_SCENARIOS.filter((s) => s.id !== primary.id)
+      .map((item) => {
+        let score = item.category === primary.category ? 2 : 0;
+        for (const kw of item.keywords) {
+          if (q && q.includes(kw)) {
+            score += kw.includes(' ') ? 4 : 2;
+          }
+          if (primary.keywords.includes(kw)) {
+            score += 1;
+          }
+        }
+        return { item, score };
+      })
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map(({ item }) => ({
+        id: item.id,
+        category: item.category,
+        scenario: item.scenario,
+      }));
+
+    return scored;
   }
 
   private async classifyWithGemini(
@@ -293,13 +358,13 @@ export class SopService {
   ): Promise<GeminiClassificationResult | null> {
     const preferredModel =
       process.env.GEMINI_MODEL?.trim().replace(/^["']|["']$/g, '') ||
-      'gemini-2.5-flash-lite';
+      'gemini-3.5-flash-lite';
     const modelsToTry = Array.from(
       new Set([
-        'gemini-2.5-flash-lite',
         preferredModel,
-        'gemini-flash-latest',
         'gemini-3.5-flash-lite',
+        'gemini-flash-latest',
+        'gemini-2.5-flash',
       ]),
     );
 

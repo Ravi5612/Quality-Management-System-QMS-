@@ -256,6 +256,242 @@ Regards,
 "Everything You Need To Look Good"`,
   },
   {
+    id: "wpr-return-self-serve",
+    category: "Return / Exchange",
+    scenario: "Return Creation Related — Self-Serve Return (Wrong Product)",
+    keywords: [
+      "wrong product",
+      "self serve",
+      "self-serve",
+      "return creation",
+      "create return",
+      "how to return wrong",
+      "completely different product",
+    ],
+    mandatoryChecks: [
+      "Confirm product is eligible for Return (not Exchange-Only or Non-Returnable).",
+      "Customer must upload 3 mandatory images: Complete product, Price/Brand tag, and Barcode (12–15 digit starting with 100, 101, or U on outer polybag/shoebox for Non-PPMP).",
+      "Once return is created, an auto-task is generated with 48 hours resolution TAT.",
+    ],
+    agentGuidance: [
+      "Guide customer step-by-step to raise Self-Serve Return via Myntra App -> Profile -> Orders.",
+      "Remind customer to keep original packaging, price tags, and shoebox (for footwear) intact.",
+    ],
+    emailSubject: "How to Return Your Wrong Product — Order {{orderId}}",
+    emailTemplate: `Dear {{customerName}},
+
+Greetings from Myntra!
+
+I understand you are concerned about receiving the wrong product instead of "{{productName}}". Please accept my sincere apology for the inconvenience caused.
+
+To simplify the return process, you can initiate a return directly through the Myntra App using this quick guide:
+> Open the Myntra App and navigate to your "Profile" section
+> Select "Orders" and choose the product you want to return
+> Tap "Return" -> Select "Received a completely different product"
+> Upload clear pictures of:
+  - The complete product
+  - The price/brand tag
+  - Barcode (12–15 digit number starting with "100", "101", or "U" on the outer transparent polythene bag / shoebox for Non-PPMP products)
+> Confirm your pick-up address and preferred refund method, then submit
+
+Once the return is created, an automatic task will be generated and we will provide a resolution within 48 hours. Ensure the product is unused, unwashed, with all tags and shoebox intact.
+
+Your understanding and cooperation are appreciated.
+
+Note: Your valuable feedback means a lot to us! Please take a moment to share your experience with us based on our recent interaction. You will receive a quick survey link via SMS, and your response will help us to serve you better.
+
+Thank you for choosing Myntra as your shopping destination.
+
+Regards,
+{{agentName}} | Myntra
+"Everything You Need To Look Good"`,
+  },
+  {
+    id: "wpr-exchange-self-serve",
+    category: "Return / Exchange",
+    scenario: "Return Creation Related — Self-Serve Exchange (Wrong Product)",
+    keywords: [
+      "wrong product",
+      "exchange",
+      "self serve",
+      "self-serve",
+      "exchange only",
+      "not what i ordered",
+    ],
+    mandatoryChecks: [
+      "Verify in SA if the product is Exchange-Only (e.g., No-Return coupon applied).",
+      "Customer must select 'Different product (Not what I ordered)' -> 'Received a completely different product'.",
+      "Same 3 images required: Complete product, Price/Brand tag, and Barcode (100/101/U).",
+    ],
+    agentGuidance: [
+      "If product is Exchange-Only, do not commit to a refund/return; guide for Self-Serve Exchange.",
+    ],
+    emailSubject: "How to Exchange Your Wrong Product — Order {{orderId}}",
+    emailTemplate: `Dear {{customerName}},
+
+Greetings from Myntra!
+
+I understand you are concerned about receiving the wrong product instead of "{{productName}}". Please accept my sincere apology for the inconvenience caused.
+
+I would like to inform you that the product is eligible for exchange. You can initiate an exchange directly through the Myntra App:
+> Open the Myntra App -> "Profile" -> "Orders"
+> Select the product and tap "Exchange"
+> Select "Different product (Not what I ordered)" -> "Received a completely different product"
+> Upload clear images of:
+  - The complete product
+  - The price/brand tag
+  - Barcode (12–15 digit number starting with "100", "101", or "U" on the outer polythene bag / shoebox)
+> Review details and submit the exchange request
+
+Kindly ensure the product is unused, unwashed, and has all original tags and packaging intact.
+
+Your understanding and cooperation are appreciated.
+
+Note: Your valuable feedback means a lot to us! Please take a moment to share your experience with us based on our recent interaction. You will receive a quick survey link via SMS, and your response will help us to serve you better.
+
+Thank you for choosing Myntra as your shopping destination.
+
+Regards,
+{{agentName}} | Myntra
+"Everything You Need To Look Good"`,
+  },
+  {
+    id: "wpr-seal-tag-probe",
+    category: "Return / Exchange",
+    scenario: "Seal Tag Missing / Unclear ('MP' Tag Probe)",
+    keywords: [
+      "seal tag",
+      "mp tag",
+      "yellow tag",
+      "tag loop",
+      "tag missing",
+      "wrong product",
+      "return on hold",
+    ],
+    mandatoryChecks: [
+      "Check if customer already shared brand tag—if seal tag is unclear/missing, probe specifically for the yellow complete seal tag showing number starting with 'MP'.",
+      "Inform customer resolution will be provided within 24–48 hours after receiving the image.",
+      "Highlight the task on priority once image is received.",
+    ],
+    agentGuidance: [
+      "Verify if the return is on hold due to missing/unclear seal tag in SA.",
+    ],
+    emailSubject: "Seal Tag Image Required — Order {{orderId}}",
+    emailTemplate: `Dear {{customerName}},
+
+Greetings from Myntra!
+
+I understand you wish to return your order "{{productName}}". I truly apologize for the inconvenience you have faced, and I sincerely appreciate your patience.
+
+I would like to inform you that your return request is currently on hold due to an issue with the seal tag. To help us proceed further on priority, I kindly request you to share a clear image of the complete yellow seal tag attached to the product, clearly showing the seal tag number that starts with the digits "MP".
+
+Once we receive the required image, we will be able to provide you with a resolution within 24 to 48 hours.
+
+If you have any further questions or need additional assistance, please do not hesitate to reach out to us through the Help Center in the Myntra App or by visiting our Contact Us page.
+
+Your understanding and cooperation are appreciated.
+
+Note: Your valuable feedback means a lot to us! Please take a moment to share your experience with us based on our recent interaction. You will receive a quick survey link via SMS, and your response will help us to serve you better.
+
+We value your association with Myntra.
+
+Regards,
+{{agentName}} | Myntra
+"Everything You Need To Look Good"`,
+  },
+  {
+    id: "wpr-unboxing-video-probe",
+    category: "Return / Exchange",
+    scenario: "Wrong Product — High-Value Unboxing & Repackaging Video Probe",
+    keywords: [
+      "wrong product",
+      "unboxing",
+      "video",
+      "repackaging",
+      "jewelry",
+      "silver",
+      "gold",
+      "coin",
+      "high value",
+    ],
+    mandatoryChecks: [
+      "For high-value or sensitive items (jewelry, coins, collectibles): BOTH unboxing video (opened from sealed state) AND repackaging video are MANDATORY.",
+      "Inform customer resolution TAT is 24–48 hours after receiving both videos.",
+    ],
+    agentGuidance: [
+      "Check product category in SA; if high-value/jewelry, do not approve without both videos.",
+    ],
+    emailSubject: "Unboxing & Repackaging Video Required — Order {{orderId}}",
+    emailTemplate: `Dear {{customerName}},
+
+Greetings from Myntra!
+
+Thank you for sharing the image of the product received. I understand that you have received the wrong item instead of "{{productName}}". I truly regret the inconvenience caused and completely understand your concern.
+
+As per Myntra's return policy, for high-value or sensitive items like jewelry and collectibles, it is mandatory to share unboxing and repackaging videos so we can verify the issue and ensure a fair resolution.
+
+To proceed further with your claim, we kindly request you to share:
+> A clear unboxing video showing the package being opened from a sealed state
+> A repackaging video showing the item being packed again securely for return
+
+Once we receive the required videos, we will escalate the matter and ensure a resolution within 24–48 hours.
+
+Your understanding and cooperation are appreciated.
+
+Note: Your valuable feedback means a lot to us! Please take a moment to share your experience with us based on our recent interaction. You will receive a quick survey link via SMS, and your response will help us to serve you better.
+
+We value your association with Myntra.
+
+Regards,
+{{agentName}} | Myntra
+"Everything You Need To Look Good"`,
+  },
+  {
+    id: "non-returnable-product",
+    category: "Return / Exchange",
+    scenario: "Non-Returnable / Non-Exchangeable Product Declined",
+    keywords: [
+      "non-returnable",
+      "non returnable",
+      "not returnable",
+      "declined",
+      "innerwear",
+      "socks",
+      "makeup",
+      "personal care",
+      "wrong product",
+    ],
+    mandatoryChecks: [
+      "Verify on PDP / SA whether the item is marked Non-Returnable / Non-Exchangeable (innerwear, personal care, makeup, socks, certain accessories).",
+      "If duplicate ticket exists, mention both the resolved ticket ID and parent incident ID.",
+    ],
+    agentGuidance: [
+      "Politely decline return/exchange and share the FAQ link https://www.myntra.com/faqs#return.",
+    ],
+    emailSubject: "Regarding Return/Exchange Eligibility — Order {{orderId}}",
+    emailTemplate: `Dear {{customerName}},
+
+Greetings from Myntra!
+
+This communication is in regard to your recent concern raised under "{{incidentId}}" regarding the return/exchange of "{{productName}}".
+
+I regret to inform you that this product falls under the non-returnable/non-exchangeable category, as clearly mentioned on the Product Display Page of the Myntra app. Hence, we are unable to accommodate your request. Kindly note that items like innerwear, personal care, makeup, socks, and certain accessories do not come under our return/exchange policy.
+
+You can know more about our return/exchange policy here: https://www.myntra.com/faqs#return
+
+If you require any further assistance, please feel free to reach out to us via the Help Center on the Myntra App.
+
+Your understanding and cooperation are appreciated.
+
+Note: Your valuable feedback means a lot to us! Please take a moment to share your experience with us based on our recent interaction. You will receive a quick survey link via SMS, and your response will help us to serve you better.
+
+Thank you for choosing Myntra as your shopping destination.
+
+Regards,
+{{agentName}} | Myntra
+"Everything You Need To Look Good"`,
+  },
+  {
     id: "missing-product",
     category: "Delivery",
     scenario: "Full Item Missing / Missing Component",

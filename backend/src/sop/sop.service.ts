@@ -26,6 +26,10 @@ export interface ScenarioSummary {
   id: string;
   category: string;
   scenario: string;
+  mandatoryChecks?: string[];
+  agentGuidance?: string[];
+  emailSubject?: string;
+  emailTemplate?: string;
 }
 
 export interface ChatResponseDto {
@@ -163,7 +167,48 @@ export class SopService {
             const isFollowUpForSameScenario =
               dto.lastScenarioId === matchedByAi.id;
 
-            // Ask for missing Case Details first (once per scenario) before generating template
+            // Step 1: If user hasn't explicitly picked a scenario yet and related cases exist, ask them to select one
+            if (
+              aiResult.intent === 'sop_match' &&
+              !isFollowUpForSameScenario &&
+              !wantsSkip
+            ) {
+              const related = this.findRelatedScenarios(
+                query,
+                matchedByAi,
+                mergedDto,
+              );
+              if (related.length > 0) {
+                const allOptions: ScenarioSummary[] = [
+                  {
+                    id: matchedByAi.id,
+                    category: matchedByAi.category,
+                    scenario: matchedByAi.scenario,
+                  },
+                  ...related.map((r) => ({
+                    id: r.id,
+                    category: r.category,
+                    scenario: r.scenario,
+                  })),
+                ];
+                return {
+                  reply: `I found ${allOptions.length} matching scenarios for your query. Please select the exact scenario you want to proceed with:`,
+                  scenarioId: 'select_scenario',
+                  category: matchedByAi.category,
+                  scenario: 'Select Scenario',
+                  mandatoryChecks: [],
+                  agentGuidance: [],
+                  emailSubject: '',
+                  emailTemplate: '',
+                  imageSummary: aiResult.imageSummary?.trim() || undefined,
+                  extracted,
+                  usedAi: true,
+                  relatedScenarios: allOptions,
+                };
+              }
+            }
+
+            // Step 2: Ask for missing Case Details first (once per scenario) before generating template
             if (
               aiResult.intent === 'sop_match' &&
               missingRequired &&
@@ -207,6 +252,43 @@ export class SopService {
           aiResult.intent === 'general_chat' ||
           !resolvedScenarioId
         ) {
+          // Even if Gemini returned general_chat for a broad keyword like "wrong product",
+          // check local keyword matcher so we always show matching SOP scenarios!
+          const keywordMatch = this.findBestMatch(query);
+          if (keywordMatch && aiResult.intent !== 'greeting') {
+            const related = this.findRelatedScenarios(
+              query,
+              keywordMatch,
+              dto,
+            );
+            const allOptions: ScenarioSummary[] = [
+              {
+                id: keywordMatch.id,
+                category: keywordMatch.category,
+                scenario: keywordMatch.scenario,
+              },
+              ...related.map((r) => ({
+                id: r.id,
+                category: r.category,
+                scenario: r.scenario,
+              })),
+            ];
+            return {
+              reply: `I found ${allOptions.length} matching scenarios for "${rawMessage}". Please select the exact scenario you want to proceed with:`,
+              scenarioId: 'select_scenario',
+              category: keywordMatch.category,
+              scenario: 'Select Scenario',
+              mandatoryChecks: [],
+              agentGuidance: [],
+              emailSubject: '',
+              emailTemplate: '',
+              imageSummary: aiResult.imageSummary?.trim() || undefined,
+              extracted,
+              usedAi: true,
+              relatedScenarios: allOptions,
+            };
+          }
+
           return {
             reply:
               aiResult.conversationalReply?.trim() ||
@@ -292,7 +374,7 @@ export class SopService {
       imageSummary,
       extracted,
       usedAi,
-      relatedScenarios: this.findRelatedScenarios(query, matched),
+      relatedScenarios: this.findRelatedScenarios(query, matched, dto),
     };
   }
 
@@ -316,13 +398,14 @@ export class SopService {
       imageSummary,
       extracted,
       usedAi,
-      relatedScenarios: this.findRelatedScenarios(query, matched),
+      relatedScenarios: this.findRelatedScenarios(query, matched, dto),
     };
   }
 
   private findRelatedScenarios(
     query: string,
     primary: SopScenario,
+    dto: ChatRequestDto,
   ): ScenarioSummary[] {
     const q = query.toLowerCase();
     const scored = SOP_SCENARIOS.filter((s) => s.id !== primary.id)
@@ -340,11 +423,15 @@ export class SopService {
       })
       .filter((entry) => entry.score > 0)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 6)
+      .slice(0, 10)
       .map(({ item }) => ({
         id: item.id,
         category: item.category,
         scenario: item.scenario,
+        mandatoryChecks: item.mandatoryChecks,
+        agentGuidance: item.agentGuidance,
+        emailSubject: this.interpolate(item.emailSubject, dto),
+        emailTemplate: this.interpolate(item.emailTemplate, dto),
       }));
 
     return scored;
@@ -380,7 +467,7 @@ Current active scenario in this chat: ${lastScenarioId ? `"${lastScenarioId}"` :
 
 Classify into one of:
 1. "greeting": casual hello/hi/how are you/thanks (when no image/issue).
-2. "sop_match": matches one of the SOP scenarios below (from text, Hinglish, customer email, or uploaded image).
+2. "sop_match": matches one of the SOP scenarios below (from text, Hinglish, customer email, uploaded image, OR even short broad keywords like "wrong product", "delayed delivery", "pickup", "refund" — NEVER return "general_chat" when an SOP keyword is present).
 3. "update_details": advisor is asking to update/fill template fields (e.g., "customer name ruupa dal do", "regards me roshan dal do", "product id 12345", "order id ...", "incident id ...") OR asking to translate/explain the active scenario in another language (e.g., "hindi m batao", "hindi me samjhao", "in hindi", "hinglish me batao") for the active scenario "${lastScenarioId || ''}".
 4. "general_chat": general question or image that doesn't match an SOP scenario—still explain what you read in the image in "conversationalReply".
 

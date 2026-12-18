@@ -447,6 +447,123 @@ Regards,
 "Everything You Need To Look Good"`,
   },
   {
+    id: "wpr-barcode-image-probe",
+    category: "Images",
+    scenario: "Images — Asking for Barcode Image (Wrong Product)",
+    keywords: [
+      "wrong product",
+      "barcode",
+      "image",
+      "asking for barcode",
+      "100",
+      "101",
+    ],
+    mandatoryChecks: [
+      "Barcode must be a 12–15 digit number starting with '100', '101', or 'U' on the outer transparent polythene bag / shoebox (for Non-PPMP).",
+      "Inform customer resolution will be provided within 48 hours after receiving the barcode image.",
+    ],
+    agentGuidance: [
+      "Check if customer already shared product & tag images, and only barcode image is missing.",
+    ],
+    emailSubject: "Barcode Image Required — Order {{orderId}}",
+    emailTemplate: `Dear {{customerName}},
+
+Greetings from Myntra!
+
+Thank you for sharing the product images for your order "{{productName}}".
+
+To process your Wrong Product Received claim on priority, we kindly request you to share a clear image of the Barcode sticker (a 12–15 digit number starting with "100", "101", or "U" pasted on the outer transparent polythene bag, or on the shoebox in case of footwear).
+
+Once we receive the barcode image, we will provide a resolution within 48 hours. Please ensure the product remains unused and unwashed with all tags intact.
+
+Your understanding and cooperation are appreciated.
+
+Note: Your valuable feedback means a lot to us! Please take a moment to share your experience with us based on our recent interaction. You will receive a quick survey link via SMS, and your response will help us to serve you better.
+
+We value your association with Myntra.
+
+Regards,
+{{agentName}} | Myntra
+"Everything You Need To Look Good"`,
+  },
+  {
+    id: "wpr-reinvestigation-declined",
+    category: "Return / Exchange",
+    scenario: "Reinvestigation Claim Declined — Wrong Product",
+    keywords: [
+      "wrong product",
+      "reinvestigation",
+      "claim declined",
+      "declined",
+      "same product",
+      "pdp match",
+    ],
+    mandatoryChecks: [
+      "Verify in SA that the investigation/reinvestigation task was declined with valid reason.",
+      "Do NOT commit to any refund/return if the claim stands declined.",
+    ],
+    agentGuidance: [
+      "Communicate the declined decision empathetically using the approved client template.",
+    ],
+    emailSubject: "Update on Your Claim — Order {{orderId}}",
+    emailTemplate: `Dear {{customerName}},
+
+Greetings from Myntra!
+
+I regret that the claim stands declined for your order "{{productName}}" ({{orderId}}).
+
+I understand that this may not be the outcome you were hoping for. However, please be assured that our decision was made after careful consideration of all the available details.
+
+We appreciate your understanding and cooperation in this matter.
+
+Note: Your valuable feedback means a lot to us! Please take a moment to share your experience with us based on our recent interaction. You will receive a quick survey link via SMS, and your response will help us to serve you better.
+
+We value your association with Myntra and hope to have the opportunity to serve you again in the future.
+
+Regards,
+{{agentName}} | Myntra
+"Everything You Need To Look Good"`,
+  },
+  {
+    id: "wpr-same-product-declined",
+    category: "Return / Exchange",
+    scenario: "Return Related — Decline (Cx Said Wrong Product But Product Is Same)",
+    keywords: [
+      "wrong product",
+      "product is same",
+      "same product",
+      "pdp",
+      "declined",
+    ],
+    mandatoryChecks: [
+      "Confirm the images shared by customer match the Product Detail Page (PDP).",
+      "If the product matches PDP and is non-returnable/declined, politely decline and explain.",
+    ],
+    agentGuidance: [
+      "Double-check PDP images vs customer-uploaded images before sending decline.",
+    ],
+    emailSubject: "Regarding Your Return Request — Order {{orderId}}",
+    emailTemplate: `Dear {{customerName}},
+
+Greetings from Myntra!
+
+Thank you for sharing the images. This communication is in regard to your recent concern raised under "{{incidentId}}" for "{{productName}}".
+
+We sincerely apologize for any inconvenience caused. As per our check, the images you shared match the Product Detail Page (PDP) of the ordered item. Hence, we are unable to accommodate your Wrong Product claim.
+
+If you have any further questions, please feel free to reach out to us via the Help Center on the Myntra App.
+
+Your understanding and cooperation are appreciated.
+
+Note: Your valuable feedback means a lot to us! Please take a moment to share your experience with us based on our recent interaction. You will receive a quick survey link via SMS, and your response will help us to serve you better.
+
+We value your association with Myntra.
+
+Regards,
+{{agentName}} | Myntra
+"Everything You Need To Look Good"`,
+  },
+  {
     id: "non-returnable-product",
     category: "Return / Exchange",
     scenario: "Non-Returnable / Non-Exchangeable Product Declined",

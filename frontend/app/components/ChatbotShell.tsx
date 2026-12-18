@@ -107,7 +107,8 @@ export function ChatbotShell() {
         sid &&
         sid !== "greeting" &&
         sid !== "general_chat" &&
-        sid !== "unmatched"
+        sid !== "unmatched" &&
+        sid !== "select_scenario"
       ) {
         return sid;
       }

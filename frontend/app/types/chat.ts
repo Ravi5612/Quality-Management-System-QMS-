@@ -25,6 +25,10 @@ export interface RelatedScenario {
   id: string;
   category: string;
   scenario: string;
+  mandatoryChecks?: string[];
+  agentGuidance?: string[];
+  emailSubject?: string;
+  emailTemplate?: string;
 }
 
 export interface SopStructuredReply {

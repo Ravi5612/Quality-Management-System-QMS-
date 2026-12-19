@@ -73,6 +73,7 @@ export class SopService {
       id: s.id,
       category: s.category,
       scenario: s.scenario,
+      emailTemplate: s.emailTemplate,
     }));
   }
 

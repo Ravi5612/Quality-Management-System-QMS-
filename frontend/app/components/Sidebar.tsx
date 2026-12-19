@@ -44,10 +44,11 @@ export function Sidebar({
       const matchesCategory =
         activeCategory === "All" ||
         s.category.toLowerCase() === activeCategory.toLowerCase();
+      if (!q) return matchesCategory;
       const matchesSearch =
-        !q ||
         s.scenario.toLowerCase().includes(q) ||
-        s.category.toLowerCase().includes(q);
+        s.category.toLowerCase().includes(q) ||
+        (s.emailTemplate?.toLowerCase().includes(q) ?? false);
       return matchesCategory && matchesSearch;
     });
   }, [scenarios, activeCategory, q]);

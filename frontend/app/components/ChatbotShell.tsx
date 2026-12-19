@@ -369,8 +369,10 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
                 </h2>
                 <p className="mt-2 max-w-lg text-sm text-slate-500 dark:text-zinc-400">
                   Enter any customer query or scenario below to get SOP
-                  mandatory checks, advisor steps, and a ready-to-copy email
-                  template.
+                  mandatory checks, advisor steps, and a{" "}
+                  {lob === "voice"
+                    ? "ready-to-use voice call script."
+                    : "ready-to-copy email template."}
                 </p>
               </div>
             ) : (
@@ -379,6 +381,7 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
                   <ChatMessage
                     key={msg.id}
                     message={msg}
+                    lob={lob}
                     onSelectScenario={(rel) =>
                       sendMessage(
                         rel.scenario,

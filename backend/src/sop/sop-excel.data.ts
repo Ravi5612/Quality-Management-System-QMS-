@@ -396,20 +396,14 @@ Important: Please do NOT share any order cancellation OTP with the delivery exec
       'Task Selector: ML > Delayed delivery > Promise date crossed Not Reached DC / Reached DC, or 3PL > Delayed delivery > Promise Date crossed.',
       'If ChatBOT/IVR created an incomplete UNRESOLVED Incident without Task: Force Close as UNRESOLVED -> mark RESOLVED -> manually create correct Incident with Task.',
     ],
-    emailSubject: 'Update on Your Myntra Order {{orderId}} — Delivery Timeline',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Delayed Delivery — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
+"I sincerely apologize for the delay in delivering your {{productName}} ({{orderId}}), {{customerName}}. I completely understand how important timely delivery is for you.
 
-Thank you for reaching out regarding the delivery of your order {{productName}} ({{orderId}}). I sincerely apologize for the delay and understand how important timely delivery is to you.
+As per the current order status, I request you to please wait until [9:00 PM today (EOD) / 24 hours if OFD / 72 hours if Non-OFD / Task TAT Date] for the delivery update. Once your order is out for delivery, you will also receive a WhatsApp message to confirm your availability.
 
-As per the current status, please allow until [9:00 PM today (EOD) / 24 hours if OFD / 72 hours if Non-OFD / Task TAT Date] for the delivery update. Once your product is out for delivery, you will receive a WhatsApp message to confirm your availability.
-
-Rest assured, we have logged/updated your concern under {{incidentId}} and are actively following up with our logistics team.
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+I have logged/updated your concern under {{incidentId}} so our logistics team prioritizes this."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
@@ -446,23 +440,13 @@ Regards,
       'For Coupon Aggregation: explain Cx can uncheck auto-applied best coupon and select their desired coupon.',
       'If QR scan fails & never claimed before: ask Cx to scan on a flat unwrinkled surface with latest App, or share link https://www.myntra.com/growth/qrclaim/bagofjoy.',
     ],
-    emailSubject: 'Regarding Your Myntra Coupon Query — {{incidentId}}',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Coupon / Awareness — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
-
-Thank you for reaching out to us regarding your coupon query.
-
-Please note the following details as per our coupon policy:
-• Coupon Aggregation: You can uncheck the auto-applied coupon at checkout to manually apply another eligible coupon.
-• Bag of Joy / QR Code Surprise Coupon (MYNTBOJ): This offer is valid once per account/UIDX. If you have not claimed it earlier, please scan the QR code on a flat surface using the latest Myntra App or visit: https://www.myntra.com/growth/qrclaim/bagofjoy
-• Sign-Up Coupons are valid only on the first order of a new account.
-
-If you need any further assistance, please feel free to reach out via the Help Center on the Myntra App.
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+"Sure {{customerName}}, I'll clarify the coupon policy for you:
+• Coupon Aggregation: At checkout, you can uncheck the auto-applied coupon and manually select another eligible coupon.
+• Bag of Joy / QR Code (MYNTBOJ): This surprise coupon can be claimed only once per account. If you haven't claimed it before, please scan the QR code on a flat surface using the latest Myntra App or open myntra.com/growth/qrclaim/bagofjoy.
+• Sign-up coupons apply only on the first order of a new account, and corporate coupons like EMP20 require logging in with your corporate email ID."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
@@ -498,20 +482,14 @@ Regards,
       'Educate Cx that OTP is strictly for verifying account ownership and protecting confidential data.',
       'If incoming is inactive or dual-SIM issue: request Cx to recharge the registered number and call from the registered mobile number.',
     ],
-    emailSubject: 'Account Verification Required (OTP) — Myntra Support',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'OTP Authentication — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
+"{{customerName}}, for the security of your account and confidential order details, OTP verification is mandatory when calling from a different or unregistered mobile number. Your registered number ends with [last 4 digits].
 
-For the security of your account and confidential order details, OTP verification is mandatory when reaching out from an unregistered or different contact number.
+[If phone not handy / Dual-SIM / incoming inactive]: Since we cannot complete OTP verification right now, I won't be able to access or share account details on this call. Please recharge/keep your registered number handy and call us back from your registered mobile number.
 
-As the OTP verification could not be completed, we are unable to access or share your account details at this time. We kindly request you to contact us directly from your registered mobile number (or keep the registered phone handy to complete OTP verification).
-
-If your registered number is no longer in service, please let us know so we can log a request with our support team to assist you end-to-end.
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+[If registered number is permanently out of service]: I am raising a support ticket for you so our team can verify and assist you end-to-end within [Task TAT]."`,
     source: 'sop-excel',
     lobs: ['voice', 'chat', 'email'],
   },
@@ -632,22 +610,16 @@ Transfer / Escalation Script (No Callback Promise for ED):
       'If Cx agrees to self-serve: Tag Return/Exchange > How do I return/exchange this item? > Return/Exchange Created (Inbound, Resolved).',
       'If CC creates Return/Exchange on Cx behalf: Tag Queue Outbound, Status Pending, share Pickup/Refund or Delivery TAT.',
     ],
-    emailSubject: 'Regarding Return/Exchange for Order {{orderId}}',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Return/Exchange Policy — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
+"{{customerName}}, regarding your {{productName}} ({{orderId}}):
 
-Thank you for reaching out regarding the return/exchange for "{{productName}}" under order {{orderId}}.
+[If Eligible — Self-Serve]: You can create the return or exchange directly from the Myntra App -> Profile -> Orders -> Select Item -> Return/Exchange before 11:59 PM on the last day of your return window.
 
-[If Eligible — Self-Serve]: You can easily create the return/exchange via Myntra App -> Profile -> Orders -> Select Item -> Return/Exchange before 11:59 PM on the last day of your return window.
+[If Non-Returnable / Non-Exchangeable]: As mentioned on the Product Display Page, this item falls under the non-returnable/non-exchangeable category, so we won't be able to process a return or exchange.
 
-[If Non-Returnable / Non-Exchangeable]: As per the Product Display Page (PDP), this item falls under the non-returnable/non-exchangeable category, so we are unable to accommodate the request.
-
-[If Exchange-Only & Size Out of Stock]: Since your preferred size is currently out of stock, we can accommodate a return request for this item.
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+[If Exchange-Only & Size Out of Stock]: Since your required size is currently out of stock, I can accommodate a return request for you as an exception."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
@@ -676,24 +648,16 @@ Regards,
       'Within R/E window: Guide Cx to cancel wrong-reason RID and create new Return (Different product delivered -> Received a completely different product). Tag Return/Exchange > How do I return/exchange this item? > Incorrect Reason selected while Return creation.',
       'Outside R/E window (within 15-day exception): Probe images (PPMP: Product + Collar tag; Non-PPMP: Product + Barcode) -> Tag ROH Cases - Probed for more information -> Create Return with DPWD,9 / DPD,7.',
     ],
-    emailSubject: 'Steps to Update Your Return Request — Order {{orderId}}',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Incorrect Return Reason — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
+"{{customerName}}, I can see the return request for {{productName}} ({{orderId}}) was raised with an incorrect reason. Please cancel the existing return request on your Myntra App and create a fresh one:
+1. Go to Profile -> Orders -> Select {{productName}}
+2. Tap Return -> Select 'A different product was delivered' -> 'Received a completely different product'
+3. Upload clear photos of the complete product, brand/price tag, and barcode sticker (if Non-PPMP)
+4. Select your refund mode and tap Done.
 
-I see that the return request for "{{productName}}" ({{orderId}}) was created with an incorrect reason. Kindly cancel the existing return request and raise a new one using the steps below:
-
-1. Open Myntra App -> Profile -> Orders -> Select "{{productName}}"
-2. Tap "Return" -> Select "A different product was delivered"
-3. Choose sub-reason: "Received a completely different product"
-4. Upload clear images of the complete product, price/brand tag, and barcode sticker (for Non-PPMP)
-5. Select refund method and tap "Done"
-
-Once created, an automatic task will be generated and we will provide a resolution within 48 hours.
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+Once created, an automatic verification task will be generated and we will share a resolution within 24–48 hours."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
@@ -729,20 +693,12 @@ Regards,
       'Complete COD paid via UPI: Validate UPI transaction screenshot (amount + txn) before raising IMD Task.',
       'Educate Cx NOT to create Return/Exchange until issue is resolved (cancel if already created).',
     ],
-    emailSubject: 'Regarding Delivery Status of Order {{orderId}}',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Incorrectly Marked Delivered — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
+"I sincerely apologize for the inconvenience, {{customerName}}. Let me first check the drop-off details for {{productName}} ({{orderId}}) — could you please confirm if any family member, neighbour, or security guard collected the parcel?
 
-This communication is regarding your concern raised under "{{incidentId}}" for order "{{productName}}" ({{orderId}}) being marked as delivered while you have not received it. Please accept my sincere apologies for the inconvenience caused.
-
-I have registered a priority investigation ticket with our logistics team to verify the delivery details. We will proactively follow up and provide you with an update within [Task TAT].
-
-Important Note: Kindly do not create a return/exchange request while this investigation is in progress (and please cancel if already created).
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+[If within 5 days & not received]: I have raised a priority investigation ticket ({{incidentId}}) with our logistics team to verify the delivery proof. You will receive an update within [Task TAT]. Please do NOT create any return or exchange request while this investigation is open."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
@@ -767,20 +723,14 @@ Regards,
       'Issue Type: Delivery > Customer dispute > Incorrectly Marked Delivered (Queue: Outbound, Status: Pending).',
       'Advise Cx not to create any return or exchange request until the dispute is resolved.',
     ],
-    emailSubject: 'Re-investigation Update — Order {{orderId}}',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Dispute Incorrectly Marked Delivered — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
+"{{customerName}}, regarding your dispute for order {{orderId}} under {{incidentId}}:
 
-This is regarding your follow-up under "{{incidentId}}" for order {{orderId}} marked as delivered.
+[If within 5 days of parent decline & not previously reopened]: I have initiated/re-opened a reinvestigation with our logistics team to re-verify the delivery proof. We will share an update with you within [Follow-up TAT]. Please do not raise a return/exchange request until this is resolved.
 
-We have initiated/re-opened a reinvestigation with our logistics team to verify the delivery proof. Please be assured that we will share an update with you within [Follow-up TAT].
-
-Kindly refrain from raising a return or exchange request until this investigation is completed.
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+[If beyond 5 days / already reopened earlier]: As per our 5-day reinvestigation policy, we won't be able to reopen this claim further."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
@@ -818,19 +768,13 @@ Regards,
       'Shipped (Not OFD) & both Cx/CC unable to cancel: Raise task (FKL: ML > Order Status > Shipped To RTO - Reached DC; 3PL: 3PL > Order Status > Shipped To RTO) under Cancel > Customer Refused - Order not cancelled.',
       'OFD within 24h: Cannot cancel from backend — advise Cx to refuse at doorstep.',
     ],
-    emailSubject: 'Regarding Cancellation Request — Order {{orderId}}',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Order Cancellation — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
+"Sure {{customerName}}, regarding your cancellation request for {{productName}} ({{orderId}}):
 
-This communication is regarding your cancellation request under "{{incidentId}}" for order "{{productName}}" ({{orderId}}).
-
-• If in WIP / Packed status: We have submitted your cancellation request. Please allow up to 24 hours for the cancellation status to update, after which your refund will be initiated as per your payment mode.
-• If Out for Delivery: As the order is already out for delivery, it cannot be cancelled from our end. Kindly refuse the delivery at your doorstep, and the order will be returned and refunded automatically.
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+• [If WIP / Packed]: I have submitted your cancellation request under {{incidentId}}. Please allow up to 24 hours for the cancellation to reflect, after which your refund will be initiated to your original payment mode. (Note: If there are multiple items in the same packet, the entire packet gets cancelled.)
+• [If Out for Delivery]: Since the order is already out for delivery, it cannot be cancelled from our backend. Please refuse the delivery at your doorstep, and your refund will be processed automatically once it returns."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
@@ -856,20 +800,14 @@ Regards,
     agentGuidance: [
       'Issue Type (Post SLA): Return/Exchange > How do I return/exchange this item? > Delivery status not updated (Selector: Mark Order as - Delivered, SA Level: Packet).',
     ],
-    emailSubject: 'Update on Delivery Status — Order {{orderId}}',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Delivery Status Not Updated — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
+"Thank you for confirming that you received {{productName}} ({{orderId}}), {{customerName}}. Could you please share the approximate time it was delivered?
 
-Thank you for letting us know that your order "{{productName}}" ({{orderId}}) has been delivered while the app status still reflects as Shipped.
+[If within 24h ML/FKL or 48h 3PL]: It takes up to 24 hours (for ML/FKL) or 48 hours (for 3PL) from delivery for the app status to update automatically — please allow this time.
 
-[If within 24h ML/FKL or 48h 3PL]: Please allow up to 24 hours (for ML/FKL) / 48 hours (for 3PL) from delivery for the status to update automatically.
-
-[If SLA crossed]: To help us update your order status on priority, please reply with clear images of the product received and the barcode sticker (for Non-PPMP). We have logged your request and will share an update within [Task TAT].
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+[If SLA crossed]: Since the timeline has crossed, please share clear photos of the product and barcode sticker (for Non-PPMP) via the Help Text link. I am raising a priority ticket so we can mark it delivered within [Task TAT]."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
@@ -895,18 +833,10 @@ Regards,
       'Issue Type: Return/Exchange > Cancel my Return/Exchange > Change mode of Refund (SA Level: Return).',
       'Check PPS/IMPs log once return is marked picked up / accepted to share accurate refund status & TAT (refer Article 0002).',
     ],
-    emailSubject: 'Regarding Refund Mode Change — Order {{orderId}}',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Change Mode of Refund — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
-
-Thank you for reaching out regarding changing the refund mode for your return request on "{{productName}}" ({{orderId}}).
-
-Please note that the refund mode cannot be modified from our end once a return has been created. You can easily cancel the current return request from the Myntra App (Profile -> Orders -> Select Return -> Cancel Return) and create a new return with your preferred refund mode within the return window.
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+"{{customerName}}, once a return request is created, the refund mode cannot be changed from our end. However, you can easily cancel the current return from your Myntra App (Profile -> Orders -> Select Return -> Cancel Return) and create a new return with your preferred refund mode, as long as it's within the return window."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
@@ -935,20 +865,14 @@ Regards,
       'Exchange Tag: Return/Exchange > Why is my Exchange rejected/put on hold? > Tag Loop Wrong/Unreadable (SA Level: Item of parent item).',
       'Note: If unable to approve exchange in Action B, keep Task open and share Task TAT.',
     ],
-    emailSubject: 'Update on Tag Loop Verification — Order {{orderId}}',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Tag Loop Wrong / Unreadable — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
+"{{customerName}}, could you please confirm whether the tag loop is still attached to {{productName}} ({{orderId}}) or detached?
 
-This is regarding your return/exchange request for "{{productName}}" ({{orderId}}) that was placed on hold due to an unreadable/mismatched seal tag.
+[Action A]: Your return/exchange is on hold due to an unreadable/mismatched seal tag. I have raised a priority verification ticket ({{incidentId}}) with our quality team, and we will update you within [Task TAT].
 
-[Action A]: I have raised a priority verification ticket ({{incidentId}}) with our quality team. We will review and update you within [Task TAT].
-
-[Action B — Approved]: Your claim has been approved and your return/exchange has been processed. Your pickup/delivery will be completed within [TAT], followed by your refund/replacement as per standard timelines.
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+[Action B — Approved]: Your claim has been approved and your return/exchange is processed. Pickup/delivery will be completed within [TAT], followed by your refund/replacement."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
@@ -978,20 +902,14 @@ Regards,
       'Return Issue Type: Return/Exchange > Why is my return rejected/put on hold? > Tag Loop Damaged / Detached / Missing (SA Level: Return).',
       'Exchange Issue Type: Return/Exchange > Why is my Exchange rejected/put on hold? > Tag Loop Damaged / Detached / Missing (SA Level: Item of parent order).',
     ],
-    emailSubject: 'Regarding Seal Tag Issue — Order {{orderId}}',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Tag Loop Damaged / Missing — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
+"{{customerName}}, regarding the damaged/detached/missing tag loop on {{productName}} ({{orderId}}):
 
-Thank you for reaching out regarding the damaged/detached/missing tag loop on "{{productName}}" ({{orderId}}).
+[Action A / Restricted Brand (Nike/Birkenstock/Adidas/MLI)]: I have logged your concern under {{incidentId}} with our verification team. They will review it on priority and share an update within [Task TAT].
 
-[Action A / Restricted Brand]: We have logged your concern under "{{incidentId}}" with our verification team. Rest assured, we are reviewing this on priority and will update you within [Task TAT].
-
-[Action B — Approved]: Your claim has been approved and your return/exchange is confirmed. Pickup/delivery will be arranged within [Pickup/Delivery TAT].
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+[Action B — Approved]: Your claim has been approved and your return/exchange is confirmed. Pickup/delivery will be arranged within [Pickup/Delivery TAT]."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
@@ -1020,20 +938,12 @@ Regards,
       'Issue Type: Delivery > I want Delivery at specific time > Scheduled/Quicker Delivery Not Available.',
       'SA Level: Non-Order (if order not placed) or Order/Packet Level (if order placed).',
     ],
-    emailSubject: 'Regarding Faster / Scheduled Delivery — Order {{orderId}}',
-    emailTemplate: `Dear {{customerName}},
+    emailSubject: 'Scheduled / Quicker Delivery — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
 
-Greetings from Myntra!
+"{{customerName}}, currently we don't have an option to schedule a specific delivery time slot or expedite {{productName}} ({{orderId}}) once the order is placed. However, our logistics team is working to deliver it on or before the Promised Date shown in your Myntra App.
 
-Thank you for reaching out regarding faster/scheduled delivery for "{{productName}}" ({{orderId}}).
-
-Currently, we do not have an option to schedule a specific delivery slot or expedite an already placed order. However, rest assured that our logistics team is working to deliver your order on or before the Promised Date shown in your Myntra App.
-
-For future orders, you can check for M-Express or MNOW (30 mins – 2 hrs ultra-fast delivery) availability on the Product Display Page and Checkout based on your PIN code.
-
-Regards,
-{{agentName}} | Myntra
-"Everything You Need To Look Good"`,
+For future orders, you can check M-Express (2–3 days) or MNOW (30 mins – 2 hrs) availability directly on the product page and checkout for your pincode."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },

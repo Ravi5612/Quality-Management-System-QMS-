@@ -6,10 +6,12 @@ import { Message, RelatedScenario, withBasePath } from "../types/chat";
 
 interface ChatMessageProps {
   message: Message;
+  lob?: "email" | "voice" | "chat";
   onSelectScenario?: (scenario: RelatedScenario) => void;
 }
 
-export function ChatMessage({ message, onSelectScenario }: ChatMessageProps) {
+export function ChatMessage({ message, lob, onSelectScenario }: ChatMessageProps) {
+  const isVoice = lob === "voice";
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string>(
     message.scenarioId || "primary",
@@ -241,9 +243,11 @@ export function ChatMessage({ message, onSelectScenario }: ChatMessageProps) {
                     <div className="flex items-center justify-between border-b border-slate-200 bg-slate-100/80 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900">
                       <div className="min-w-0">
                         <p className="text-xs font-bold tracking-wide text-slate-600 uppercase dark:text-zinc-400">
-                          Email Template (Editable)
+                          {isVoice
+                            ? "Voice Call Script (Editable)"
+                            : "Email Template (Editable)"}
                         </p>
-                        {activeCase.emailSubject && (
+                        {!isVoice && activeCase.emailSubject && (
                           <p className="truncate text-sm font-medium text-slate-800 dark:text-zinc-200">
                             Subject: {activeCase.emailSubject}
                           </p>
@@ -291,7 +295,7 @@ export function ChatMessage({ message, onSelectScenario }: ChatMessageProps) {
                               />
                               <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
                             </svg>
-                            Copy Email
+                            {isVoice ? "Copy Script" : "Copy Email"}
                           </>
                         )}
                       </button>
@@ -304,7 +308,7 @@ export function ChatMessage({ message, onSelectScenario }: ChatMessageProps) {
                           [activeCase.id]: e.target.value,
                         }))
                       }
-                      rows={11}
+                      rows={isVoice ? 7 : 11}
                       className="w-full resize-y bg-white p-4 font-sans text-sm leading-relaxed text-slate-700 focus:outline-none dark:bg-zinc-950 dark:text-zinc-300"
                     />
                   </div>

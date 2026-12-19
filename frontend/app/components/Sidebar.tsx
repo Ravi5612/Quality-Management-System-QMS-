@@ -2,27 +2,53 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Conversation, withBasePath } from "../types/chat";
+import { useState } from "react";
+import { RelatedScenario, withBasePath } from "../types/chat";
+
+const SIDEBAR_CATEGORIES = [
+  "All",
+  "Delivery",
+  "Return / Exchange",
+  "Refund",
+  "Account / Security",
+  "Order",
+  "Images",
+  "Other",
+];
 
 interface SidebarProps {
-  conversations: Conversation[];
-  activeId: string;
+  scenarios: RelatedScenario[];
+  activeCategory: string;
+  activeScenarioId?: string;
   isOpen: boolean;
   onClose: () => void;
-  onSelect: (id: string) => void;
-  onNewChat: () => void;
-  onDelete: (id: string) => void;
+  onSelectCategory: (category: string) => void;
+  onSelectScenario: (scenario: RelatedScenario) => void;
 }
 
 export function Sidebar({
-  conversations,
-  activeId,
+  scenarios,
+  activeCategory,
+  activeScenarioId,
   isOpen,
   onClose,
-  onSelect,
-  onNewChat,
-  onDelete,
+  onSelectCategory,
+  onSelectScenario,
 }: SidebarProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const q = searchQuery.trim().toLowerCase();
+
+  const filteredScenarios = scenarios.filter((s) => {
+    const matchesCategory =
+      activeCategory === "All" ||
+      s.category.toLowerCase() === activeCategory.toLowerCase();
+    const matchesSearch =
+      !q ||
+      s.scenario.toLowerCase().includes(q) ||
+      s.category.toLowerCase().includes(q);
+    return matchesCategory && matchesSearch;
+  });
+
   return (
     <>
       {/* Mobile backdrop */}
@@ -35,7 +61,7 @@ export function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-800/80 bg-slate-950 text-slate-100 transition-transform duration-200 ease-out md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-76 flex-col border-r border-slate-800/80 bg-slate-950 text-slate-100 transition-transform duration-200 ease-out md:static md:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -78,45 +104,100 @@ export function Sidebar({
           </button>
         </div>
 
-        {/* New Chat Button */}
-        <div className="p-3.5">
-          <button
-            type="button"
-            onClick={() => {
-              onNewChat();
-              onClose();
-            }}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-red-600/20 transition hover:bg-red-500 active:scale-[0.99]"
-          >
+        {/* Search SOPs */}
+        <div className="border-b border-slate-800/80 px-3.5 pt-3.5 pb-3">
+          <div className="relative">
             <svg
-              className="h-4 w-4"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.2"
+              strokeWidth="2"
             >
-              <path d="M12 5v14" />
-              <path d="M5 12h14" />
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
             </svg>
-            New Chat
-          </button>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search SOPs..."
+              className="w-full rounded-xl border border-slate-800 bg-slate-900 py-2 pr-8 pl-9 text-xs text-white placeholder:text-slate-500 transition focus:border-red-500 focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-white"
+                aria-label="Clear search"
+              >
+                <svg
+                  className="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Recent Chats */}
-        <div className="flex-1 overflow-y-auto px-3 pb-4">
-          <p className="mb-2 px-2.5 text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
-            Recent Chats
+        {/* Categories Filter Pills */}
+        <div className="border-b border-slate-800/80 px-3.5 py-3.5">
+          <p className="mb-2 px-1 text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
+            SOP Categories
           </p>
-          <div className="space-y-1">
-            {conversations.map((conv) => {
-              const isActive = conv.id === activeId;
+          <div className="flex flex-wrap gap-1.5">
+            {SIDEBAR_CATEGORIES.map((cat) => {
+              const isSelected = activeCategory === cat;
               return (
-                <div
-                  key={conv.id}
-                  className={`group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-sm transition ${
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => onSelectCategory(cat)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                    isSelected
+                      ? "bg-red-600 text-white shadow-xs"
+                      : "bg-slate-900 text-slate-300 ring-1 ring-slate-800 hover:bg-slate-800 hover:text-white"
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* All SOPs List */}
+        <div className="flex-1 overflow-y-auto px-3 pt-3 pb-4">
+          <div className="mb-2 flex items-center justify-between px-2">
+            <p className="text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
+              All SOPs
+            </p>
+            <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-slate-400 ring-1 ring-slate-800">
+              {filteredScenarios.length}
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            {filteredScenarios.map((item) => {
+              const isActive = item.id === activeScenarioId;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectScenario(item);
+                    onClose();
+                  }}
+                  className={`group relative flex w-full flex-col rounded-xl px-3 py-2 text-left transition ${
                     isActive
-                      ? "bg-slate-900 font-medium text-white ring-1 ring-slate-800"
-                      : "text-slate-400 hover:bg-slate-900/60 hover:text-slate-100"
+                      ? "bg-slate-900 text-white ring-1 ring-slate-700"
+                      : "text-slate-300 hover:bg-slate-900/70 hover:text-white"
                   }`}
                 >
                   {isActive && (
@@ -125,49 +206,13 @@ export function Sidebar({
                       aria-hidden="true"
                     />
                   )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelect(conv.id);
-                      onClose();
-                    }}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 pl-1 text-left"
-                  >
-                    <svg
-                      className={`h-4 w-4 shrink-0 ${
-                        isActive ? "text-red-400" : "opacity-60"
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                    </svg>
-                    <span className="truncate">{conv.title}</span>
-                  </button>
-
-                  {conversations.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => onDelete(conv.id)}
-                      className="ml-2 rounded-md p-1 text-slate-500 opacity-0 transition hover:bg-slate-800 hover:text-red-400 group-hover:opacity-100"
-                      aria-label={`Delete ${conv.title}`}
-                    >
-                      <svg
-                        className="h-3.5 w-3.5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path d="M3 6h18" />
-                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                      </svg>
-                    </button>
-                  )}
-                </div>
+                  <span className="pl-1 text-xs font-medium leading-snug">
+                    {item.scenario}
+                  </span>
+                  <span className="mt-0.5 pl-1 text-[10px] text-slate-500 group-hover:text-slate-400">
+                    {item.category}
+                  </span>
+                </button>
               );
             })}
           </div>

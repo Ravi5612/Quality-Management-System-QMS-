@@ -22,15 +22,6 @@ function formatTime(): string {
   });
 }
 
-function createEmptyConversation(): Conversation {
-  return {
-    id: crypto.randomUUID(),
-    title: "New Chat",
-    updatedAt: formatTime(),
-    messages: [],
-  };
-}
-
 const INITIAL_CONVERSATION: Conversation = {
   id: "initial-chat",
   title: "New Chat",
@@ -42,13 +33,15 @@ export function ChatbotShell() {
   const [conversations, setConversations] = useState<Conversation[]>([
     INITIAL_CONVERSATION,
   ]);
-  const [activeId, setActiveId] = useState<string>(INITIAL_CONVERSATION.id);
+  const activeId = INITIAL_CONVERSATION.id;
   const [input, setInput] = useState("");
   const [selectedImage, setSelectedImage] = useState<SelectedImage | null>(
     null,
   );
   const [isGenerating, setIsGenerating] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<string>("All");
+  const [scenarios, setScenarios] = useState<RelatedScenario[]>([]);
   const [caseContext, setCaseContext] = useState<CaseContext>({
     customerName: "",
     orderId: "",
@@ -66,27 +59,20 @@ export function ChatbotShell() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeConversation?.messages.length, isGenerating]);
 
-  const handleNewChat = () => {
-    const fresh = createEmptyConversation();
-    setConversations((prev) => [fresh, ...prev]);
-    setActiveId(fresh.id);
-    setInput("");
-  };
-
-  const handleDeleteChat = (id: string) => {
-    setConversations((prev) => {
-      const filtered = prev.filter((c) => c.id !== id);
-      if (filtered.length === 0) {
-        const fresh = createEmptyConversation();
-        setActiveId(fresh.id);
-        return [fresh];
-      }
-      if (activeId === id) {
-        setActiveId(filtered[0].id);
-      }
-      return filtered;
-    });
-  };
+  useEffect(() => {
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    fetch(`${apiBase}/chat/scenarios`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { scenarios?: RelatedScenario[] } | null) => {
+        if (data?.scenarios) {
+          setScenarios(data.scenarios);
+        }
+      })
+      .catch(() => {
+        // Ignore if backend is offline
+      });
+  }, []);
 
   const handleClearCurrent = () => {
     if (!activeConversation) return;
@@ -120,6 +106,7 @@ export function ChatbotShell() {
     text: string,
     image?: SelectedImage | null,
     explicitScenarioId?: string,
+    categoryFilter?: string,
   ): Promise<Partial<Message>> => {
     const apiBase =
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
@@ -131,6 +118,7 @@ export function ChatbotShell() {
         body: JSON.stringify({
           message: text,
           scenarioId: explicitScenarioId,
+          categoryFilter,
           lastScenarioId,
           customerName: caseContext.customerName,
           orderId: caseContext.orderId,
@@ -198,6 +186,7 @@ export function ChatbotShell() {
   const sendMessage = async (
     overrideText?: string,
     explicitScenarioId?: string,
+    categoryFilter?: string,
   ) => {
     const trimmed = (overrideText ?? input).trim();
     const attachedImage = overrideText ? null : selectedImage;
@@ -241,6 +230,7 @@ export function ChatbotShell() {
         displayText,
         attachedImage,
         explicitScenarioId,
+        categoryFilter,
       );
       const botMsg: Message = {
         id: crypto.randomUUID(),
@@ -279,13 +269,13 @@ export function ChatbotShell() {
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-slate-50 font-sans text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
       <Sidebar
-        conversations={conversations}
-        activeId={activeConversation?.id ?? ""}
+        scenarios={scenarios}
+        activeCategory={activeCategory}
+        activeScenarioId={getLastScenarioId()}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        onSelect={setActiveId}
-        onNewChat={handleNewChat}
-        onDelete={handleDeleteChat}
+        onSelectCategory={(cat) => setActiveCategory(cat)}
+        onSelectScenario={(item) => sendMessage(item.scenario, item.id)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col bg-gradient-to-b from-slate-50/70 via-white to-slate-50/50 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900/40">

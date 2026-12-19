@@ -4,6 +4,7 @@ import { SOP_SCENARIOS, SopScenario } from './sop.data';
 export interface ChatRequestDto {
   message: string;
   scenarioId?: string;
+  categoryFilter?: string;
   lastScenarioId?: string;
   customerName?: string;
   productName?: string;
@@ -75,6 +76,36 @@ export class SopService {
     const rawMessage = (dto.message || '').trim();
     const query = rawMessage.toLowerCase();
     const hasImage = Boolean(dto.imageBase64?.trim());
+
+    if (dto.categoryFilter) {
+      const cat = dto.categoryFilter.trim().toLowerCase();
+      const matchedList =
+        cat === 'all'
+          ? SOP_SCENARIOS
+          : SOP_SCENARIOS.filter((s) => s.category.toLowerCase() === cat);
+
+      const options: ScenarioSummary[] = matchedList.map((s) => ({
+        id: s.id,
+        category: s.category,
+        scenario: s.scenario,
+      }));
+
+      return {
+        reply:
+          options.length > 0
+            ? `Showing ${options.length} scenarios under "${dto.categoryFilter}". Please select one to continue:`
+            : `No scenarios found under "${dto.categoryFilter}".`,
+        scenarioId: 'select_scenario',
+        category: dto.categoryFilter,
+        scenario: 'Select Scenario',
+        mandatoryChecks: [],
+        agentGuidance: [],
+        emailSubject: '',
+        emailTemplate: '',
+        usedAi: false,
+        relatedScenarios: options,
+      };
+    }
 
     if (dto.scenarioId) {
       const explicit = SOP_SCENARIOS.find((s) => s.id === dto.scenarioId);

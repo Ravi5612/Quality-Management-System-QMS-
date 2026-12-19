@@ -73,7 +73,7 @@ export function Sidebar({
       >
         {/* Top Brand Header */}
         <div className="relative flex items-center justify-between border-b border-slate-800/80 px-4 py-4">
-          <div className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3 group">
             <Image
               src={withBasePath("/dr-it-logo-transparent.png")}
               alt="Planet X Logo"
@@ -82,14 +82,14 @@ export function Sidebar({
               className="h-9 w-9 shrink-0 object-contain"
             />
             <div>
-              <p className="text-sm font-bold tracking-wide text-white">
-                PLANET <span className="text-red-500">X</span> · QMS
+              <p className="text-sm font-bold tracking-wide text-white group-hover:text-red-400 transition">
+                PLANET <span className="text-red-500">X</span> · EMAIL QMS
               </p>
               <p className="text-[11px] text-slate-400">
-                Quality AI Workspace
+                &larr; All QMS Workspaces
               </p>
             </div>
-          </div>
+          </Link>
 
           <button
             type="button"

@@ -341,7 +341,7 @@ export default function LoginPage() {
                 href="/"
                 className="text-xs font-medium text-slate-500 transition hover:text-red-600"
               >
-                &larr; Back to QMS Chat
+                &larr; Back to QMS Hub
               </Link>
             </div>
 

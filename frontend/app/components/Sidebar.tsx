@@ -2,19 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { RelatedScenario, withBasePath } from "../types/chat";
-
-const SIDEBAR_CATEGORIES = [
-  "All",
-  "Delivery",
-  "Return / Exchange",
-  "Refund",
-  "Account / Security",
-  "Order",
-  "Images",
-  "Other",
-];
 
 interface SidebarProps {
   scenarios: RelatedScenario[];
@@ -38,16 +27,32 @@ export function Sidebar({
   const [searchQuery, setSearchQuery] = useState("");
   const q = searchQuery.trim().toLowerCase();
 
-  const filteredScenarios = scenarios.filter((s) => {
-    const matchesCategory =
-      activeCategory === "All" ||
-      s.category.toLowerCase() === activeCategory.toLowerCase();
-    const matchesSearch =
-      !q ||
-      s.scenario.toLowerCase().includes(q) ||
-      s.category.toLowerCase().includes(q);
-    return matchesCategory && matchesSearch;
-  });
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of scenarios) {
+      counts.set(s.category, (counts.get(s.category) ?? 0) + 1);
+    }
+    const sorted = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12)
+      .map(([name]) => name);
+    return ["All", ...sorted];
+  }, [scenarios]);
+
+  const filteredScenarios = useMemo(() => {
+    return scenarios.filter((s) => {
+      const matchesCategory =
+        activeCategory === "All" ||
+        s.category.toLowerCase() === activeCategory.toLowerCase();
+      const matchesSearch =
+        !q ||
+        s.scenario.toLowerCase().includes(q) ||
+        s.category.toLowerCase().includes(q);
+      return matchesCategory && matchesSearch;
+    });
+  }, [scenarios, activeCategory, q]);
+
+  const visibleScenarios = filteredScenarios.slice(0, 150);
 
   return (
     <>
@@ -121,7 +126,7 @@ export function Sidebar({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search SOPs..."
+              placeholder={`Search ${scenarios.length || ""} SOPs & templates...`}
               className="w-full rounded-xl border border-slate-800 bg-slate-900 py-2 pr-8 pl-9 text-xs text-white placeholder:text-slate-500 transition focus:border-red-500 focus:outline-none"
             />
             {searchQuery && (
@@ -147,19 +152,19 @@ export function Sidebar({
         </div>
 
         {/* Categories Filter Pills */}
-        <div className="border-b border-slate-800/80 px-3.5 py-3.5">
+        <div className="border-b border-slate-800/80 px-3.5 py-3">
           <p className="mb-2 px-1 text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
             SOP Categories
           </p>
           <div className="flex flex-wrap gap-1.5">
-            {SIDEBAR_CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const isSelected = activeCategory === cat;
               return (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => onSelectCategory(cat)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                  className={`rounded-lg px-2 py-1 text-[11px] font-medium transition ${
                     isSelected
                       ? "bg-red-600 text-white shadow-xs"
                       : "bg-slate-900 text-slate-300 ring-1 ring-slate-800 hover:bg-slate-800 hover:text-white"
@@ -176,15 +181,15 @@ export function Sidebar({
         <div className="flex-1 overflow-y-auto px-3 pt-3 pb-4">
           <div className="mb-2 flex items-center justify-between px-2">
             <p className="text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
-              All SOPs
+              All SOPs &amp; Templates
             </p>
-            <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-slate-400 ring-1 ring-slate-800">
-              {filteredScenarios.length}
+            <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-slate-300 ring-1 ring-slate-800">
+              {filteredScenarios.length} / {scenarios.length}
             </span>
           </div>
 
           <div className="space-y-1">
-            {filteredScenarios.map((item) => {
+            {visibleScenarios.map((item) => {
               const isActive = item.id === activeScenarioId;
               return (
                 <button
@@ -215,6 +220,13 @@ export function Sidebar({
                 </button>
               );
             })}
+
+            {filteredScenarios.length > visibleScenarios.length && (
+              <p className="px-2 py-2 text-center text-[11px] text-slate-500">
+                Showing {visibleScenarios.length} of {filteredScenarios.length}.
+                Use search or category filter to narrow down.
+              </p>
+            )}
           </div>
         </div>
 

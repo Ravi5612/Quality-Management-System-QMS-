@@ -7,6 +7,7 @@ export interface SopScenario {
   agentGuidance: string[];
   emailSubject: string;
   emailTemplate: string;
+  source?: 'sop' | 'quick-reply';
 }
 
 export const SOP_SCENARIOS: SopScenario[] = [

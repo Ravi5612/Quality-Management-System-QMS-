@@ -1,5 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SOP_SCENARIOS, SopScenario } from './sop.data';
+import { QUICK_REPLY_SCENARIOS } from './quick-reply.data';
+
+const ALL_SCENARIOS: SopScenario[] = [
+  ...SOP_SCENARIOS,
+  ...QUICK_REPLY_SCENARIOS,
+];
 
 export interface ChatRequestDto {
   message: string;
@@ -63,7 +69,7 @@ export class SopService {
   private readonly logger = new Logger(SopService.name);
 
   getScenarios() {
-    return SOP_SCENARIOS.map((s) => ({
+    return ALL_SCENARIOS.map((s) => ({
       id: s.id,
       category: s.category,
       scenario: s.scenario,
@@ -81,8 +87,8 @@ export class SopService {
       const cat = dto.categoryFilter.trim().toLowerCase();
       const matchedList =
         cat === 'all'
-          ? SOP_SCENARIOS
-          : SOP_SCENARIOS.filter((s) => s.category.toLowerCase() === cat);
+          ? ALL_SCENARIOS
+          : ALL_SCENARIOS.filter((s) => s.category.toLowerCase() === cat);
 
       const options: ScenarioSummary[] = matchedList.map((s) => ({
         id: s.id,
@@ -108,7 +114,7 @@ export class SopService {
     }
 
     if (dto.scenarioId) {
-      const explicit = SOP_SCENARIOS.find((s) => s.id === dto.scenarioId);
+      const explicit = ALL_SCENARIOS.find((s) => s.id === dto.scenarioId);
       if (explicit) {
         const missingRequired = !dto.customerName?.trim() || !dto.agentName?.trim();
         const wantsSkip =
@@ -172,7 +178,7 @@ export class SopService {
             aiResult.intent === 'update_details') &&
           resolvedScenarioId
         ) {
-          const matchedByAi = SOP_SCENARIOS.find(
+          const matchedByAi = ALL_SCENARIOS.find(
             (s) => s.id === resolvedScenarioId,
           );
           if (matchedByAi) {
@@ -438,10 +444,39 @@ export class SopService {
     primary: SopScenario,
     dto: ChatRequestDto,
   ): ScenarioSummary[] {
-    const q = query.toLowerCase();
-    const scored = SOP_SCENARIOS.filter((s) => s.id !== primary.id)
+    const q = query.toLowerCase().trim();
+    const queryWords = q
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 3);
+
+    const scored = ALL_SCENARIOS.filter((s) => s.id !== primary.id)
       .map((item) => {
-        let score = item.category === primary.category ? 2 : 0;
+        let score = 0;
+        const titleLower = item.scenario.toLowerCase();
+        const catLower = item.category.toLowerCase();
+        const bodyLower = item.emailTemplate.toLowerCase();
+
+        if (q) {
+          if (titleLower.includes(q)) score += 12;
+          if (catLower.includes(q)) score += 6;
+          if (bodyLower.includes(q)) score += 5;
+
+          if (queryWords.length > 0) {
+            let wordHits = 0;
+            for (const w of queryWords) {
+              if (titleLower.includes(w)) wordHits += 2;
+              else if (catLower.includes(w)) wordHits += 1;
+              else if (bodyLower.includes(w)) wordHits += 1;
+            }
+            if (wordHits >= queryWords.length) {
+              score += wordHits;
+            }
+          }
+        }
+
+        if (item.category === primary.category) {
+          score += 2;
+        }
         for (const kw of item.keywords) {
           if (q && q.includes(kw)) {
             score += kw.includes(' ') ? 4 : 2;
@@ -452,9 +487,9 @@ export class SopService {
         }
         return { item, score };
       })
-      .filter((entry) => entry.score > 0)
+      .filter((entry) => entry.score >= 4)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 10)
+      .slice(0, 35)
       .map(({ item }) => ({
         id: item.id,
         category: item.category,
@@ -698,11 +733,13 @@ ${JSON.stringify({
     let bestScenario: SopScenario | undefined;
     let bestScore = 0;
 
-    for (const item of SOP_SCENARIOS) {
-      let score = 0;
+    for (const item of ALL_SCENARIOS) {
+      let score = item.source === 'quick-reply' ? 0 : 1;
 
       if (query.includes(item.scenario.toLowerCase())) {
-        score += 10;
+        score += 12;
+      } else if (item.scenario.toLowerCase().includes(query)) {
+        score += 8;
       }
 
       for (const kw of item.keywords) {
@@ -715,10 +752,9 @@ ${JSON.stringify({
         bestScore = score;
         bestScenario = item;
       }
-      
     }
 
-    return bestScore > 0 ? bestScenario : undefined;
+    return bestScore > 1 ? bestScenario : undefined;
   }
 
   private interpolate(template: string, dto: ChatRequestDto): string {

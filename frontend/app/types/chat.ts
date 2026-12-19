@@ -25,6 +25,7 @@ export interface RelatedScenario {
   id: string;
   category: string;
   scenario: string;
+  subScenario?: string;
   mandatoryChecks?: string[];
   agentGuidance?: string[];
   emailSubject?: string;

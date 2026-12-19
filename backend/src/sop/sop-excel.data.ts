@@ -2,9 +2,374 @@ import type { SopScenario } from './sop.data';
 
 export const SOP_EXCEL_SCENARIOS: SopScenario[] = [
   {
+    id: 'excel-roh-probed-more-info',
+    category: 'Return / Exchange',
+    scenario: 'ROH Cases — Probed for More Information',
+    subScenarios: [
+      'Customer dispute that place the order and received the wrong product',
+      'Customer dispute that received the product but after use product was defective',
+      'Customer dispute that place the order on open box delivery but delivery agent share the images which is incorrect so confirm the images with the customer',
+    ],
+    keywords: [
+      'roh',
+      'probed for more information',
+      'open box delivery',
+      'obd',
+      'defective after use',
+      'dpwd',
+      'dpd',
+      'ppmp',
+      'non-ppmp',
+    ],
+    mandatoryChecks: [
+      'PPMP product: Request Complete product image + Image displaying brand name.',
+      'Non-PPMP product: Request Complete product images + Barcode image.',
+      'While requesting images, inform Cx resolution will be provided within 48 hours after receiving images.',
+      'Once images are received: Create return with Reason "Different product was delivered, DPWD,9" & Sub-reason "Different product was delivered, DPD,7" -> auto task generated -> share 24 hours TAT.',
+      'In Task notes, MANDATORILY add the Incident ID where Cx shared images.',
+    ],
+    agentGuidance: [
+      'Issue Type: Return/Exchange > Pickup/Exchange serviceability/policy > ROH Cases - Probed for more information.',
+      'Send communication requesting clear images via Help Text.',
+    ],
+    emailSubject: 'Image Verification Required — Order {{orderId}}',
+    emailTemplate: `[VOICE CALL / IN-APP SCRIPT]
+
+"I understand your concern regarding {{productName}}, {{customerName}}. To process this on priority, please share clear images of the complete product along with the [brand name tag (for PPMP) / barcode sticker (for Non-PPMP)] via the link/communication sent to your Myntra App. Once we receive the images, we will provide a resolution within 48 hours."`,
+    source: 'sop-excel',
+    lobs: ['voice'],
+  },
+  {
+    id: 'excel-wrong-product-received-voice',
+    category: 'Return / Exchange',
+    scenario: 'Wrong Product Received',
+    subScenarios: [
+      'Customer dispute that place the order and received the wrong product',
+      'Customer dispute that place the order and return on hold',
+      'Customer dispute that place the order and parent task was declined but customer reached after 7 days / within 7 days',
+    ],
+    keywords: [
+      'wrong product',
+      'wpr',
+      'return on hold',
+      'outside return window',
+      'within return window',
+      'address not eligible',
+    ],
+    mandatoryChecks: [
+      'ROH complaint accommodated ONLY if Cx contacts within R/E window or initiated R/E within window.',
+      'Communicate EXACT 24-hour TAT from moment complaint is raised (e.g., "20 Sep 3:16 PM").',
+      'Garbage item (polybags/papers/cotton/waste) = Full Missing Product SOP. Incorrect usable/torn item = WPR SOP.',
+      'Ongoing Tech Issue ("Address not eligible for pickup"): Check Response Sheet first to avoid duplicate entries before filling Form.',
+    ],
+    agentGuidance: [
+      'Within return window: Decline on-hold return (or ask Cx to cancel) -> guide Cx to create return selecting "Different product was delivered". Tag Return/Exchange > How do I return/exchange this item? > Incorrect Reason selected while Return creation (SA Level: Item).',
+      'Outside return window (Images NOT available): Probe images (barcode not mandatory for L1 while creating task). Tag ROH Cases - Probed for more information.',
+      'Outside return window (Images available): Tag Return/Exchange > Why is my return rejected/put on hold? > Wrong Product (SA Level: Return).',
+    ],
+    emailSubject: 'Wrong Product Received — Order {{orderId}}',
+    emailTemplate: `[VOICE CALL SCRIPT]
+
+"I sincerely apologize that you received the wrong product instead of {{productName}}, {{customerName}}.
+• [If within return window]: Let me guide you to cancel the incorrect return and raise a fresh return under 'Different product was delivered' on the Myntra App.
+• [If auto-task raised]: I have raised your complaint ({{incidentId}}), and our team will share an update within exactly 24 hours by [Exact Date & Time]."`,
+    source: 'sop-excel',
+    lobs: ['voice'],
+  },
+  {
+    id: 'excel-guided-exchange-wpr-voice',
+    category: 'Return / Exchange',
+    scenario: 'Wrong Product (Guided Exchange WPR)',
+    subScenarios: [
+      'Customer dispute that place the order and received the wrong product',
+      'Customer dispute that place the order and return/exchange on hold',
+    ],
+    keywords: [
+      'guided exchange',
+      'exchange on hold',
+      'exchange wpr',
+      'no return coupon',
+      'exchange only',
+      'doorstep on hold',
+    ],
+    mandatoryChecks: [
+      'Mandatory "SMART Checks" for Ekart Logistics (Ekart, Ekart E2E, Flipkart logistics).',
+      'If Exchange is correctly on Hold & no approval yet: Do NOT create Disputing Delivery Attempt task.',
+      'Raise all exchange-related issues at the PARENT ITEM LEVEL.',
+      'If Exchange approved & before APD -> share APD; on/after APD -> follow Delayed Delivery SOP.',
+      'For Ray-Ban/Oakley Smart Glasses or Meta Glasses: refer AA_Ray-Ban Smart Glasses/Meta Glasses_Returns.',
+    ],
+    agentGuidance: [
+      'Scenario 1 (Exchange created, wrong reason, not on hold): Cancel current exchange -> guide Cx to create exchange selecting "Different product (Not what I ordered)" -> "Received a completely different product".',
+      'Scenario 2 (Doorstep on hold for WPR): Raise task & share exact TAT + due time. Tag Return/Exchange > Why is my Exchange rejected/put on hold? > Wrong Product Received (Task: Exchange > Non-returnable products > Wrong product received, SA Level: Item Parent Order).',
+      'Scenario 3/4 (Not created / Exchange period breached): Follow Guided Return WPR or probe JPG images (PPMP: Product+Brand; Non-PPMP: Product+Barcode) and create return DPWD,9 / DPD,7.',
+    ],
+    emailSubject: 'Exchange Wrong Product — Order {{orderId}}',
+    emailTemplate: `[VOICE CALL SCRIPT]
+
+"I understand your exchange for {{productName}} is facing an issue, {{customerName}}.
+• [If Exchange not created / wrong reason]: Let's stay on the call and I will guide you step-by-step on the Myntra App: Profile -> Orders -> Exchange -> Different product (Not what I ordered) -> Received a completely different product.
+• [If On Hold at Doorstep]: I have raised a priority task ({{incidentId}}) and you will receive an update by [Exact Date & Time]."`,
+    source: 'sop-excel',
+    lobs: ['voice'],
+  },
+  {
+    id: 'excel-no-pickup-attempt-voice',
+    category: 'Pickup / Return',
+    scenario: 'No Pick Up Attempt',
+    subScenarios: [
+      'Customer dispute that place the order and delivery agent done the fake pickup attempt',
+      'Customer dispute that place the order and guided delivery agent to wait 2 to 3 min but marked fake attempt',
+      'Customer dispute that place the order and return the same but delivery agent done one ring call and disconnected',
+    ],
+    keywords: [
+      'no pickup',
+      'no pick up attempt',
+      'disputing pickup',
+      'fake pickup',
+      'one ring call',
+      'ndr',
+      'ofp',
+      '3pl otp',
+    ],
+    mandatoryChecks: [
+      'If Return is on hold (Pickup tracking ID not generated): Do NOT create disputing pickup task — follow auto-task/On-Hold SOP.',
+      'ML / FKL / Ekart pickups are NOT OTP-based. All 3PL pickups ARE OTP-based (inform Cx NOT to share OTP until SDA reaches doorstep).',
+      'Check if Task already exists on Return ID (Delayed or Disputing): Follow up on SAME Task, no duplicate Task.',
+      'Capture Old Return ID, creation date of old RID, and new RID in Task/INC notes.',
+      'Do NOT assure 24-hour reattempt — inform Cx we will TRY to reattempt within 24 hours and follow up until Task TAT.',
+    ],
+    agentGuidance: [
+      'Issue Type: Return/Exchange > I do not agree with your Pick up attempt > No Pick Up Attempt (Task: Pick-Up > Disputed pickup > Disputing pick up attempt, Queue: Outbound, SA Level: Return).',
+      'If Pickup Details show Refused / Not Reachable / Out of Delivery Area / Incorrect Number: educate Cx on NDR (call/SMS/email within 24 hours to confirm reattempt).',
+      'OFP <= 1 day: Before 8 PM wait till 8 PM; After 8 PM wait 24 hours.',
+    ],
+    emailSubject: 'Pickup Attempt Dispute — Order {{orderId}}',
+    emailTemplate: `[VOICE CALL SCRIPT]
+
+"I sincerely apologize for the missed pickup attempt for {{productName}}, {{customerName}}. I have raised/updated a priority pickup task ({{incidentId}}) with our logistics team, and we will try to reattempt the pickup within the next 24 hours and follow up until [Task TAT].
+
+[For 3PL Pickups]: Please note this pickup is OTP-based — kindly share the OTP only when the delivery executive reaches your doorstep."`,
+    source: 'sop-excel',
+    lobs: ['voice'],
+  },
+  {
+    id: 'excel-fake-delivery-attempt-voice',
+    category: 'Delivery',
+    scenario: 'Fake Delivery Attempt',
+    subScenarios: [
+      'Customer dispute that place the order and delivery agent done the fake attempt',
+      'Customer dispute that place the order and guided delivery agent to wait 2 to 3 min but marked fake attempt',
+      'Customer dispute that place the order and delivery agent done one ring call and disconnected',
+      'Delivery agent asked customer to pick up product from another location and denied doorstep delivery',
+    ],
+    keywords: [
+      'fake delivery',
+      'fake attempt',
+      'disputing delivery',
+      'one ring',
+      'fkl otp',
+      'cancellation otp',
+      'ndr',
+      'heavy load',
+      'doorstep refusal',
+    ],
+    mandatoryChecks: [
+      'For FKL orders: MANDATORILY inform Cx NOT to share any cancellation OTP with SDA if they do not want to cancel the order.',
+      'Check if Task already exists on Packet ID (Delayed or Disputing): Follow up or Re-open SAME Task — no duplicate Task.',
+      'If marked failed delivery due to heavy load: Still raise Disputing Delivery Attempt task.',
+      'If Exchange is on hold: Follow On-Hold SOP, do NOT raise disputing delivery task.',
+      'Inform Cx we will attempt again in the next 24 hours (NDR triggers within 24h for Refused/Not Reachable/Incorrect Number).',
+    ],
+    agentGuidance: [
+      'Issue Type: Delivery > I do not agree with the Delivery Attempt > Fake Delivery Attempt (Task: ML/3PL > Disputed delivery > Disputing delivery attempt, SA Level: Packet).',
+      'OFD <= 1 day (no update): Before 8 PM -> wait till EOD (9 PM); After 8 PM -> wait 24 hours.',
+      'If Cx wants to cancel at doorstep: FKL Cancellation OTP -> IVR/SMS/Email consent within 24h -> RTO within 24h -> Refund.',
+    ],
+    emailSubject: 'Delivery Attempt Dispute — Order {{orderId}}',
+    emailTemplate: `[VOICE CALL SCRIPT]
+
+"I apologize for the inconvenience with the delivery attempt for {{productName}}, {{customerName}}. I have raised a priority ticket ({{incidentId}}) with our delivery team, and we will reattempt delivery within the next 24 hours.
+
+Important: Please do NOT share any order cancellation OTP with the delivery executive if you still want the product delivered."`,
+    source: 'sop-excel',
+    lobs: ['voice'],
+  },
+  {
+    id: 'excel-time-taken-pickup-voice',
+    category: 'Pickup / Return',
+    scenario: 'Time taken for Pickup',
+    subScenarios: [
+      'Customer wants to confirm the pickup date',
+      'Customer wants to confirm pickup status (approved or not)',
+      'Customer says it is taking too much time for the pickup',
+    ],
+    keywords: [
+      'time taken for pickup',
+      'pickup date',
+      'when will pickup',
+      'pickup status',
+      '3 attempts',
+      'qc',
+    ],
+    mandatoryChecks: [
+      'ML/FKL/Ekart pickups are NOT OTP-based; all 3PL pickups ARE OTP-based (inform Cx not to share OTP until SDA reaches doorstep).',
+      'Overall 3 attempts are made to pick up the item.',
+      'Educate Cx on Pickup Promise Date / TAT, QC (approved vs non-approved), and Refund TAT (Article 0002).',
+    ],
+    agentGuidance: [
+      'Issue Type: Return/Exchange > Where is my pickup? > Time taken for Pickup (SA Level: Return).',
+      'Add clear notes in the INC.',
+    ],
+    emailSubject: 'Pickup Schedule — Order {{orderId}}',
+    emailTemplate: `[VOICE CALL SCRIPT]
+
+"Your return pickup for {{productName}} is scheduled and will usually be picked up by [Pick-Up Promise Date / TAT], {{customerName}}. Our logistics partner makes up to 3 pickup attempts. Once picked up and quality-checked, your refund will be initiated as per standard timelines. [For 3PL: Please share the pickup OTP only when the executive is at your doorstep.]"`,
+    source: 'sop-excel',
+    lobs: ['voice'],
+  },
+  {
+    id: 'excel-pickup-delayed-voice',
+    category: 'Pickup / Return',
+    scenario: 'Pick Up Delayed',
+    subScenarios: [
+      'Customer placed return but delivery agent still did not come for pickup',
+      'Customer raised complaint for return pickup, did not get resolution, and called within timeline',
+    ],
+    keywords: [
+      'pickup delayed',
+      'pick up delayed',
+      'delayed more than 3 business days',
+      'pickup tat breached',
+      'elixir pickup',
+    ],
+    mandatoryChecks: [
+      'If Delayed Pickup Elixir flow is live for selected pincodes, follow Elixir SOP.',
+      'If Return is on hold, follow On-Hold SOP — do NOT create delayed-pickup task.',
+      'Check if Task already exists on Return ID (Delayed or Disputing): Follow up on SAME Task, no duplicate Task.',
+      'Mandatory OTP info for 3PL: Do not share OTP until SDA reaches doorstep.',
+    ],
+    agentGuidance: [
+      'Issue Type: Return/Exchange > Where is my pickup? > Pick Up Delayed (SA Level: Return).',
+      'Task Category: Pick-Up > Delayed > Delayed more than 3 Business days. Share Task TAT & tracking via Help Center/SMS link.',
+    ],
+    emailSubject: 'Delayed Pickup Update — Order {{orderId}}',
+    emailTemplate: `[VOICE CALL SCRIPT]
+
+"I apologize for the delay in picking up {{productName}}, {{customerName}}. I have raised a priority delayed-pickup ticket ({{incidentId}}) for your return, and you will receive an update within [Task TAT]. You can also track it in the Help Center on the Myntra App."`,
+    source: 'sop-excel',
+    lobs: ['voice'],
+  },
+  {
+    id: 'excel-missing-component-voice',
+    category: 'Delivery',
+    scenario: 'Missing component',
+    subScenarios: [
+      'Customer placed the order but item is missing in the order',
+      'Customer placed the order and delivery agent delivered an empty box',
+    ],
+    keywords: [
+      'missing component',
+      'empty box',
+      'item missing',
+      'missing product',
+      'garbage',
+      'only shoelace',
+      'only charger',
+      'only belt',
+    ],
+    mandatoryChecks: [
+      'Garbage item (polybags, papers, cotton, waste) instead of product = Full Missing Product (Missing Component SOP) with clear Cx VOC.',
+      'Incorrect usable/damaged item (e.g., torn towel) = Wrong Product Received SOP.',
+      'Primary product missing & only accessory received (e.g., belt without dress, shoelace without shoes, charger without headphones) = Full Missing Product.',
+      'If Cx asks for SDA contact post-delivery: use system-controlled security script (never share SDA number).',
+    ],
+    agentGuidance: [
+      'Verify whether full/partial item is missing and raise Missing Component task with clear Cx VOC.',
+      'Advise Cx NOT to create a Return/Exchange request while investigation is in progress.',
+    ],
+    emailSubject: 'Missing Item Investigation — Order {{orderId}}',
+    emailTemplate: `[VOICE CALL SCRIPT]
+
+"I sincerely apologize that {{productName}} was missing from your delivered package, {{customerName}}. I have registered a priority investigation ticket ({{incidentId}}) for this. Please do not create any return or exchange request while our team investigates this—we will update you within [Task TAT]."`,
+    source: 'sop-excel',
+    lobs: ['voice'],
+  },
+  {
+    id: 'excel-dispute-wpr-reinvestigation-voice',
+    category: 'Return / Exchange',
+    scenario: 'Dispute - Wrong Product received',
+    subScenarios: [
+      'Customer received wrong product, claim has been declined, and still disputing',
+      'Parent task was declined and customer reached within 7 days / after 7 days',
+    ],
+    keywords: [
+      'dispute wrong product',
+      'wpr reinvestigation',
+      're-investigation',
+      'parent task declined',
+      '7 days',
+      'hard decline',
+    ],
+    mandatoryChecks: [
+      'Reinvestigation requests are ONLY considered within 7 days of the parent task’s decline (after 7 days -> Hard Decline, update notes in primary task).',
+      'Mandatory Notes: Include the declined Parent Task ID in the notes or mandatory task field.',
+      'If return is active -> raise task on Return level. If return is declined -> create a new return with WPR reason and create dispute task by closing primary task.',
+    ],
+    agentGuidance: [
+      'Issue Type: Return/Exchange > Reinvestigation Request > Dispute - Wrong Product received (SA Level: Return).',
+      'Task: Dispute > Reinvestigation Request > Wrong Product received. Share Task TAT.',
+    ],
+    emailSubject: 'Re-investigation Request — Order {{orderId}}',
+    emailTemplate: `[VOICE CALL SCRIPT]
+
+"I understand you are disputing the declined claim for {{productName}}, {{customerName}}. Since you reached out within 7 days, I have raised a reinvestigation task ({{incidentId}}) referencing your previous ticket, and our team will review and update you within [Task TAT]."`,
+    source: 'sop-excel',
+    lobs: ['voice'],
+  },
+  {
+    id: 'excel-change-address-phone-size-voice',
+    category: 'Order',
+    scenario: 'Change of Address / Mobile Number / Size Post-Placing Order',
+    keywords: [
+      'change address',
+      'change phone',
+      'mobile number',
+      'order size',
+      'modify order',
+      'ppmp',
+      'wip',
+      'packed',
+      'shipped',
+    ],
+    mandatoryChecks: [
+      'DO NOT change address from SA. Exchange order address change is NOT allowed.',
+      'For PPMP products: address/phone change CANNOT happen in any status (Tag Order > I want to modify my order > Order Not In WIP).',
+      'In WIP: guide Cx to use "Change Address" under Order Details on App; if unavailable, cancel & place fresh order.',
+      'In Packed/Shipped or Size/Color change: NOT possible — inform Cx to cancel and place a fresh order.',
+    ],
+    agentGuidance: [
+      'WIP / Size change: Issue Type Order > I want to modify my order (ph/addr etc) > Change requested (SA Level: Order, Status: Resolved).',
+      'Packed/Shipped / PPMP: Issue Type Order > I want to modify my order (ph/addr etc) > Order Not In WIP (SA Level: Order, Status: Resolved).',
+    ],
+    emailSubject: 'Order Modification Query — Order {{orderId}}',
+    emailTemplate: `[VOICE CALL SCRIPT]
+
+"• [If WIP]: You can update the address/phone number directly under 'Order Details -> Change Address' on the Myntra App. If the option is unavailable, you may cancel and place a fresh order.
+• [If Packed/Shipped/PPMP/Size Change]: Once an order is packed/shipped (or for size/color changes), it cannot be modified. You can cancel the current order (or refuse at doorstep) and place a fresh order."`,
+    source: 'sop-excel',
+    lobs: ['voice'],
+  },
+  {
     id: 'excel-delayed-delivery-ofd-8pm',
     category: 'Delivery',
-    scenario: 'Delayed Delivery — Before/After 8 PM & Elixir / BFF Gift Rules',
+    scenario: 'Delayed Delivery',
+    subScenarios: [
+      'Customer Dispute that place the order which is delayed',
+      'Customer dispute that place the order which is delayed and complaint already raised but customer not ready to wait till timeline',
+      'Customer dispute that multiple times share the delayed TAT over the call',
+      'Customer dispute that want the order on time due to going out of station',
+    ],
     keywords: [
       'delayed delivery',
       '8 pm',
@@ -51,7 +416,13 @@ Regards,
   {
     id: 'excel-coupon-awareness-qr-bag-of-joy',
     category: 'Coupon / Offers',
-    scenario: 'Customer Awareness — Coupon Policy, QR Code (MYNTBOJ) & Birthday Coupon',
+    scenario: 'Customer Awareness | Anxiety',
+    subScenarios: [
+      'Customer wants to confirm the APD date',
+      'Customer wants to confirm when the order will show Out for Delivery in the App',
+      'Customer wants to confirm the current location of the product',
+      'Customer says APD is today but order is still not Out for Delivery',
+    ],
     keywords: [
       'coupon',
       'bag of joy',
@@ -98,7 +469,13 @@ Regards,
   {
     id: 'excel-otp-authentication-unable-to-verify',
     category: 'Account / Security',
-    scenario: 'OTP Authentication — Unregistered / Different Number (Unable to Verify)',
+    scenario: 'Unable to verify (OTP Authentication)',
+    subScenarios: [
+      'Cx does not have the phone number handy & unable to share OTP',
+      'Cx states registered mobile number does NOT have incoming service active',
+      'Cx is calling from a Dual-Sim phone and OTP is being sent to the 2nd SIM',
+      'Cx still disagrees to share OTP',
+    ],
     keywords: [
       'otp authentication',
       'unable to verify',
@@ -141,7 +518,12 @@ Regards,
   {
     id: 'excel-call-transfer-unhappy-resolution',
     category: 'Escalation / Voice',
-    scenario: 'Call Transfer SOP — Unhappy with Resolution / Supervisor / Legal Threat',
+    scenario: 'Unhappy with resolution (Call Transfer SOP)',
+    subScenarios: [
+      'Customer threatens to go on Social Media / consumer forum / CEO / legal (FIR/Court/Police)',
+      'Customer states CS agent contacted unofficially OR abused customer (VOICE)',
+      'Customer demands/wants to talk to a senior / supervisor (L1 - L1.5)',
+    ],
     keywords: [
       'call transfer',
       'supervisor',
@@ -185,7 +567,12 @@ Transfer / Escalation Script (No Callback Promise for ED):
   {
     id: 'excel-call-drop-redial-feature',
     category: 'Voice / Redial',
-    scenario: 'Call Drop — Redial Feature (L1-Inbound, HighCare, Luxe, L1.5)',
+    scenario: 'Call Drop (Redial Feature)',
+    subScenarios: [
+      'Customer disconnected the call between conversation',
+      'Customer did not respond over the call',
+      'Customer called customer care and accidentally disconnected the call',
+    ],
     keywords: [
       'call drop',
       'redial',
@@ -313,7 +700,11 @@ Regards,
   {
     id: 'excel-incorrectly-marked-delivered-5day',
     category: 'Delivery',
-    scenario: 'Incorrectly Marked Delivered — 5-Day Policy, Drop-off Status & OTP Check',
+    scenario: 'Incorrectly marked delivered',
+    subScenarios: [
+      'Customer says order has been marked delivered over the call but did not receive product',
+      'Customer reached out within 5 days vs post 5 days since order marked delivered',
+    ],
     keywords: [
       'incorrectly marked delivered',
       'marked delivered',
@@ -396,7 +787,12 @@ Regards,
   {
     id: 'excel-order-cancellation-request',
     category: 'Order',
-    scenario: 'Customer Initiated Order Cancellation (WIP / Packed / Shipped / Luxe / Gold)',
+    scenario: 'Customer Initiated Order Cancellation',
+    subScenarios: [
+      'Customer wants to cancel product as order got delayed in delivery/shipping',
+      'Order status is WIP / Packed or cancellation already raised but not cancelled',
+      'Order status is Shipped or cancellation already raised but not cancelled',
+    ],
     keywords: [
       'cancel order',
       'order cancellation',

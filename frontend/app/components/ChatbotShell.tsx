@@ -111,6 +111,7 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
     image?: SelectedImage | null,
     explicitScenarioId?: string,
     categoryFilter?: string,
+    subScenario?: string,
   ): Promise<Partial<Message>> => {
     const apiBase =
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
@@ -123,6 +124,7 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
           message: text,
           lob,
           scenarioId: explicitScenarioId,
+          subScenario,
           categoryFilter,
           lastScenarioId,
           customerName: caseContext.customerName,
@@ -192,6 +194,7 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
     overrideText?: string,
     explicitScenarioId?: string,
     categoryFilter?: string,
+    subScenario?: string,
   ) => {
     const trimmed = (overrideText ?? input).trim();
     const attachedImage = overrideText ? null : selectedImage;
@@ -236,6 +239,7 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
         attachedImage,
         explicitScenarioId,
         categoryFilter,
+        subScenario,
       );
       const botMsg: Message = {
         id: crypto.randomUUID(),
@@ -376,7 +380,12 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
                     key={msg.id}
                     message={msg}
                     onSelectScenario={(rel) =>
-                      sendMessage(rel.scenario, rel.id)
+                      sendMessage(
+                        rel.scenario,
+                        rel.id,
+                        undefined,
+                        rel.subScenario,
+                      )
                     }
                   />
                 ))}

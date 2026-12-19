@@ -4,6 +4,7 @@ export interface SopScenario {
   id: string;
   category: string;
   scenario: string;
+  subScenarios?: string[];
   keywords: string[];
   mandatoryChecks: string[];
   agentGuidance: string[];

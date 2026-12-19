@@ -3,21 +3,18 @@ import { LobType, SOP_SCENARIOS, SopScenario } from './sop.data';
 import { SOP_EXCEL_SCENARIOS } from './sop-excel.data';
 import { QUICK_REPLY_SCENARIOS } from './quick-reply.data';
 
-const CURATED_SCENARIOS: SopScenario[] = [
-  ...SOP_EXCEL_SCENARIOS,
-  ...SOP_SCENARIOS,
-];
-
-const ALL_SCENARIOS: SopScenario[] = [
-  ...SOP_EXCEL_SCENARIOS,
+const EMAIL_CURATED_SCENARIOS: SopScenario[] = [...SOP_SCENARIOS];
+const EMAIL_ALL_SCENARIOS: SopScenario[] = [
   ...SOP_SCENARIOS,
   ...QUICK_REPLY_SCENARIOS,
 ];
+const VOICE_SCENARIOS: SopScenario[] = [...SOP_EXCEL_SCENARIOS];
 
 export interface ChatRequestDto {
   message: string;
   lob?: LobType;
   scenarioId?: string;
+  subScenario?: string;
   categoryFilter?: string;
   lastScenarioId?: string;
   customerName?: string;
@@ -41,6 +38,7 @@ export interface ScenarioSummary {
   id: string;
   category: string;
   scenario: string;
+  subScenario?: string;
   mandatoryChecks?: string[];
   agentGuidance?: string[];
   emailSubject?: string;
@@ -77,11 +75,24 @@ export class SopService {
   private readonly logger = new Logger(SopService.name);
 
   private getScenariosForLob(lob?: LobType): SopScenario[] {
-    if (!lob || lob === 'email') {
-      return ALL_SCENARIOS.filter((s) => !s.lobs || s.lobs.includes('email'));
+    if (lob === 'voice') {
+      return VOICE_SCENARIOS;
     }
-    // For Voice and Chat, return curated SOPs applicable to that LOB (no 539 email-only templates)
-    return CURATED_SCENARIOS.filter((s) => !s.lobs || s.lobs.includes(lob));
+    if (lob === 'chat') {
+      return [];
+    }
+    // Default / 'email': keep original 558 Email SOPs & Quick Replies strictly untouched
+    return EMAIL_ALL_SCENARIOS;
+  }
+
+  private getCuratedForLob(lob?: LobType): SopScenario[] {
+    if (lob === 'voice') {
+      return VOICE_SCENARIOS;
+    }
+    if (lob === 'chat') {
+      return [];
+    }
+    return EMAIL_CURATED_SCENARIOS;
   }
 
   getScenarios(lob?: LobType) {
@@ -134,12 +145,21 @@ export class SopService {
     if (dto.scenarioId) {
       const explicit = pool.find((s) => s.id === dto.scenarioId);
       if (explicit) {
-        const missingRequired = !dto.customerName?.trim() || !dto.agentName?.trim();
+        if (explicit.subScenarios?.length && !dto.subScenario) {
+          return this.buildSubScenarioSelection(explicit);
+        }
         const wantsSkip =
           /\b(skip|without details|placeholder|direct|bina details)\b/i.test(
             rawMessage,
           );
-        if (missingRequired && !wantsSkip && dto.lastScenarioId !== explicit.id) {
+        const missingRequired =
+          !dto.customerName?.trim() || !dto.agentName?.trim();
+        if (
+          dto.lob !== 'voice' &&
+          missingRequired &&
+          !wantsSkip &&
+          dto.lastScenarioId !== explicit.id
+        ) {
           return this.buildAskDetailsResponse(
             explicit,
             dto,
@@ -223,12 +243,20 @@ export class SopService {
             const isFollowUpForSameScenario =
               dto.lastScenarioId === matchedByAi.id;
 
-            // Step 1: If user hasn't explicitly picked a scenario yet and related cases exist, ask them to select one
+            // Step 1: If scenario has Voice sub-scenarios (Column B) or related cases, ask user to select exact scenario first
             if (
               aiResult.intent === 'sop_match' &&
               !isFollowUpForSameScenario &&
               !wantsSkip
             ) {
+              if (matchedByAi.subScenarios?.length) {
+                return this.buildSubScenarioSelection(
+                  matchedByAi,
+                  aiResult.imageSummary?.trim() || undefined,
+                  extracted,
+                  true,
+                );
+              }
               const related = this.findRelatedScenarios(
                 query,
                 matchedByAi,
@@ -264,8 +292,9 @@ export class SopService {
               }
             }
 
-            // Step 2: Ask for missing Case Details first (once per scenario) before generating template
+            // Step 2: For Email, ask for missing Case Details first; for Voice, show SOP immediately
             if (
+              dto.lob !== 'voice' &&
               aiResult.intent === 'sop_match' &&
               missingRequired &&
               !wantsSkip &&
@@ -310,7 +339,7 @@ export class SopService {
         ) {
           // Even if Gemini returned general_chat for a broad keyword like "wrong product",
           // check local keyword matcher so we always show matching SOP scenarios!
-          const keywordMatch = this.findBestMatch(query);
+          const keywordMatch = this.findBestMatch(query, dto.lob);
           if (keywordMatch && aiResult.intent !== 'greeting') {
             const related = this.findRelatedScenarios(
               query,
@@ -379,11 +408,11 @@ export class SopService {
       };
     }
 
-    const matched = this.findBestMatch(query);
+    const matched = this.findBestMatch(query, dto.lob);
     if (!matched) {
-      const scenarioList = SOP_SCENARIOS.map((s) => `• ${s.scenario}`).join(
-        '\n',
-      );
+      const scenarioList = this.getCuratedForLob(dto.lob)
+        .map((s) => `• ${s.scenario}`)
+        .join('\n');
       return {
         reply: hasImage
           ? `I couldn't read or match the uploaded image automatically right now. Please add a short description of the issue using one of these scenarios:\n\n${scenarioList}`
@@ -396,11 +425,42 @@ export class SopService {
         emailSubject: '',
         emailTemplate: '',
         usedAi: false,
-        availableScenarios: this.getScenarios(),
+        availableScenarios: this.getScenarios(dto.lob),
       };
     }
 
     return this.buildSopResponse(matched, dto, false, undefined, undefined, query);
+  }
+
+  private buildSubScenarioSelection(
+    matched: SopScenario,
+    imageSummary?: string,
+    extracted?: ExtractedCaseFields,
+    usedAi = false,
+  ): ChatResponseDto {
+    const options: ScenarioSummary[] = (matched.subScenarios ?? []).map(
+      (sub) => ({
+        id: matched.id,
+        category: matched.category,
+        scenario: sub,
+        subScenario: sub,
+      }),
+    );
+
+    return {
+      reply: `TOP TCD: ${matched.scenario} (${matched.category})\n\nPlease select the exact customer scenario so I can show the SOP steps & script:`,
+      scenarioId: 'select_scenario',
+      category: matched.category,
+      scenario: matched.scenario,
+      mandatoryChecks: [],
+      agentGuidance: [],
+      emailSubject: '',
+      emailTemplate: '',
+      imageSummary,
+      extracted,
+      usedAi,
+      relatedScenarios: options,
+    };
   }
 
   private buildAskDetailsResponse(
@@ -468,7 +528,8 @@ export class SopService {
       .split(/[^a-z0-9]+/)
       .filter((w) => w.length >= 3);
 
-    const scored = ALL_SCENARIOS.filter((s) => s.id !== primary.id)
+    const scored = this.getScenariosForLob(dto.lob)
+      .filter((s) => s.id !== primary.id)
       .map((item) => {
         let score = 0;
         const titleLower = item.scenario.toLowerCase();
@@ -541,9 +602,7 @@ export class SopService {
       ]),
     );
 
-    const scenarioCatalog = CURATED_SCENARIOS.filter(
-      (s) => !lob || !s.lobs || s.lobs.includes(lob),
-    )
+    const scenarioCatalog = this.getCuratedForLob(lob)
       .map((s) => `- "${s.id}": ${s.category} -> ${s.scenario}`)
       .join('\n');
 
@@ -749,13 +808,13 @@ ${JSON.stringify({
     );
   }
 
-  private findBestMatch(query: string): SopScenario | undefined {
+  private findBestMatch(query: string, lob?: LobType): SopScenario | undefined {
     if (!query) return undefined;
 
     let bestScenario: SopScenario | undefined;
     let bestScore = 0;
 
-    for (const item of ALL_SCENARIOS) {
+    for (const item of this.getScenariosForLob(lob)) {
       let score = item.source === 'quick-reply' ? 0 : 1;
 
       if (query.includes(item.scenario.toLowerCase())) {

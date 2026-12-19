@@ -55,11 +55,11 @@ const WORKSPACES = [
   {
     href: "/myntra-chat",
     title: "Myntra Chat",
-    subtitle: "Live Chat Macros & Global SOPs",
+    subtitle: "Live Chat Macros & SOPs",
     description:
-      "Instant chat responses, fatal-check guidance, and 3-level SA disposition rules for chat support.",
-    status: "Live",
-    live: true,
+      "Instant chat canned responses, empathy liners, and fatal-check guidance for live chat support.",
+    status: "Coming Soon",
+    live: false,
     iconWrap:
       "bg-emerald-50 text-emerald-600 ring-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-400 dark:ring-emerald-900/50",
     icon: (

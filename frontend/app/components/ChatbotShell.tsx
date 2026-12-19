@@ -29,7 +29,11 @@ const INITIAL_CONVERSATION: Conversation = {
   messages: [],
 };
 
-export function ChatbotShell() {
+interface ChatbotShellProps {
+  lob?: "email" | "voice" | "chat";
+}
+
+export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
   const [conversations, setConversations] = useState<Conversation[]>([
     INITIAL_CONVERSATION,
   ]);
@@ -62,7 +66,7 @@ export function ChatbotShell() {
   useEffect(() => {
     const apiBase =
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-    fetch(`${apiBase}/chat/scenarios`)
+    fetch(`${apiBase}/chat/scenarios?lob=${encodeURIComponent(lob)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { scenarios?: RelatedScenario[] } | null) => {
         if (data?.scenarios) {
@@ -72,7 +76,7 @@ export function ChatbotShell() {
       .catch(() => {
         // Ignore if backend is offline
       });
-  }, []);
+  }, [lob]);
 
   const handleClearCurrent = () => {
     if (!activeConversation) return;
@@ -117,6 +121,7 @@ export function ChatbotShell() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: text,
+          lob,
           scenarioId: explicitScenarioId,
           categoryFilter,
           lastScenarioId,
@@ -269,6 +274,7 @@ export function ChatbotShell() {
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-slate-50 font-sans text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
       <Sidebar
+        lob={lob}
         scenarios={scenarios}
         activeCategory={activeCategory}
         activeScenarioId={getLastScenarioId()}

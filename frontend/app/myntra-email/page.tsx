@@ -1,5 +1,5 @@
 import { ChatbotShell } from "../components/ChatbotShell";
 
 export default function MyntraEmailPage() {
-  return <ChatbotShell />;
+  return <ChatbotShell lob="email" />;
 }

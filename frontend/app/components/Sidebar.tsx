@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { RelatedScenario, withBasePath } from "../types/chat";
 
 interface SidebarProps {
+  lob?: "email" | "voice" | "chat";
   scenarios: RelatedScenario[];
   activeCategory: string;
   activeScenarioId?: string;
@@ -16,6 +17,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({
+  lob = "email",
   scenarios,
   activeCategory,
   activeScenarioId,
@@ -83,7 +85,8 @@ export function Sidebar({
             />
             <div>
               <p className="text-sm font-bold tracking-wide text-white group-hover:text-red-400 transition">
-                PLANET <span className="text-red-500">X</span> · EMAIL QMS
+                PLANET <span className="text-red-500">X</span> ·{" "}
+                {lob.toUpperCase()} QMS
               </p>
               <p className="text-[11px] text-slate-400">
                 &larr; All QMS Workspaces

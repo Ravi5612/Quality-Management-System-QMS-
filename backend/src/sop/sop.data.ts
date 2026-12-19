@@ -1,3 +1,5 @@
+export type LobType = 'email' | 'voice' | 'chat';
+
 export interface SopScenario {
   id: string;
   category: string;
@@ -7,7 +9,8 @@ export interface SopScenario {
   agentGuidance: string[];
   emailSubject: string;
   emailTemplate: string;
-  source?: 'sop' | 'quick-reply';
+  source?: 'sop' | 'quick-reply' | 'sop-excel';
+  lobs?: LobType[];
 }
 
 export const SOP_SCENARIOS: SopScenario[] = [

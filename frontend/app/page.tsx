@@ -31,11 +31,11 @@ const WORKSPACES = [
   {
     href: "/myntra-voice",
     title: "Myntra Voice",
-    subtitle: "Call Scripts & Voice SOPs",
+    subtitle: "Call Scripts, Redial & Voice SOPs",
     description:
-      "Call handling SOP checks, probing scripts, and mandatory compliance reminders for voice advisors.",
-    status: "Coming Soon",
-    live: false,
+      "Call Drop Redial (English/Hindi), Call Transfer, OTP Auth, and mandatory Voice compliance checks.",
+    status: "Live",
+    live: true,
     iconWrap:
       "bg-sky-50 text-sky-600 ring-sky-100 dark:bg-sky-950/50 dark:text-sky-400 dark:ring-sky-900/50",
     icon: (
@@ -55,11 +55,11 @@ const WORKSPACES = [
   {
     href: "/myntra-chat",
     title: "Myntra Chat",
-    subtitle: "Live Chat Macros & SOPs",
+    subtitle: "Live Chat Macros & Global SOPs",
     description:
-      "Instant chat canned responses, empathy liners, and fatal-check guidance for live chat support.",
-    status: "Coming Soon",
-    live: false,
+      "Instant chat responses, fatal-check guidance, and 3-level SA disposition rules for chat support.",
+    status: "Live",
+    live: true,
     iconWrap:
       "bg-emerald-50 text-emerald-600 ring-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-400 dark:ring-emerald-900/50",
     icon: (

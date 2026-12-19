@@ -1,14 +1,22 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { SOP_SCENARIOS, SopScenario } from './sop.data';
+import { LobType, SOP_SCENARIOS, SopScenario } from './sop.data';
+import { SOP_EXCEL_SCENARIOS } from './sop-excel.data';
 import { QUICK_REPLY_SCENARIOS } from './quick-reply.data';
 
+const CURATED_SCENARIOS: SopScenario[] = [
+  ...SOP_EXCEL_SCENARIOS,
+  ...SOP_SCENARIOS,
+];
+
 const ALL_SCENARIOS: SopScenario[] = [
+  ...SOP_EXCEL_SCENARIOS,
   ...SOP_SCENARIOS,
   ...QUICK_REPLY_SCENARIOS,
 ];
 
 export interface ChatRequestDto {
   message: string;
+  lob?: LobType;
   scenarioId?: string;
   categoryFilter?: string;
   lastScenarioId?: string;
@@ -68,8 +76,16 @@ interface GeminiClassificationResult {
 export class SopService {
   private readonly logger = new Logger(SopService.name);
 
-  getScenarios() {
-    return ALL_SCENARIOS.map((s) => ({
+  private getScenariosForLob(lob?: LobType): SopScenario[] {
+    if (!lob || lob === 'email') {
+      return ALL_SCENARIOS.filter((s) => !s.lobs || s.lobs.includes('email'));
+    }
+    // For Voice and Chat, return curated SOPs applicable to that LOB (no 539 email-only templates)
+    return CURATED_SCENARIOS.filter((s) => !s.lobs || s.lobs.includes(lob));
+  }
+
+  getScenarios(lob?: LobType) {
+    return this.getScenariosForLob(lob).map((s) => ({
       id: s.id,
       category: s.category,
       scenario: s.scenario,
@@ -83,13 +99,14 @@ export class SopService {
     const rawMessage = (dto.message || '').trim();
     const query = rawMessage.toLowerCase();
     const hasImage = Boolean(dto.imageBase64?.trim());
+    const pool = this.getScenariosForLob(dto.lob);
 
     if (dto.categoryFilter) {
       const cat = dto.categoryFilter.trim().toLowerCase();
       const matchedList =
         cat === 'all'
-          ? ALL_SCENARIOS
-          : ALL_SCENARIOS.filter((s) => s.category.toLowerCase() === cat);
+          ? pool
+          : pool.filter((s) => s.category.toLowerCase() === cat);
 
       const options: ScenarioSummary[] = matchedList.map((s) => ({
         id: s.id,
@@ -115,7 +132,7 @@ export class SopService {
     }
 
     if (dto.scenarioId) {
-      const explicit = ALL_SCENARIOS.find((s) => s.id === dto.scenarioId);
+      const explicit = pool.find((s) => s.id === dto.scenarioId);
       if (explicit) {
         const missingRequired = !dto.customerName?.trim() || !dto.agentName?.trim();
         const wantsSkip =
@@ -158,6 +175,7 @@ export class SopService {
               mimeType: dto.imageMimeType?.trim() || 'image/jpeg',
             }
           : undefined,
+        dto.lob,
       );
 
       if (aiResult) {
@@ -179,7 +197,7 @@ export class SopService {
             aiResult.intent === 'update_details') &&
           resolvedScenarioId
         ) {
-          const matchedByAi = ALL_SCENARIOS.find(
+          const matchedByAi = pool.find(
             (s) => s.id === resolvedScenarioId,
           );
           if (matchedByAi) {
@@ -509,6 +527,7 @@ export class SopService {
     apiKey: string,
     lastScenarioId?: string,
     image?: { base64: string; mimeType: string },
+    lob?: LobType,
   ): Promise<GeminiClassificationResult | null> {
     const preferredModel =
       process.env.GEMINI_MODEL?.trim().replace(/^["']|["']$/g, '') ||
@@ -522,9 +541,11 @@ export class SopService {
       ]),
     );
 
-    const scenarioCatalog = SOP_SCENARIOS.map(
-      (s) => `- "${s.id}": ${s.category} -> ${s.scenario}`,
-    ).join('\n');
+    const scenarioCatalog = CURATED_SCENARIOS.filter(
+      (s) => !lob || !s.lobs || s.lobs.includes(lob),
+    )
+      .map((s) => `- "${s.id}": ${s.category} -> ${s.scenario}`)
+      .join('\n');
 
     const systemPrompt = `You are the Planet X QMS Assistant for Myntra customer support advisors.
 Analyze the advisor's message AND any attached screenshot/photo carefully.

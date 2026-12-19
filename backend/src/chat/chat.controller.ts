@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import type { LobType } from '../sop/sop.data';
 import { SopService } from '../sop/sop.service';
 import type { ChatRequestDto } from '../sop/sop.service';
 
@@ -7,8 +8,8 @@ export class ChatController {
   constructor(private readonly sopService: SopService) {}
 
   @Get('scenarios')
-  getScenarios() {
-    return { scenarios: this.sopService.getScenarios() };
+  getScenarios(@Query('lob') lob?: LobType) {
+    return { scenarios: this.sopService.getScenarios(lob) };
   }
 
   @Post()

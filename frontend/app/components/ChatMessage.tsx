@@ -105,72 +105,74 @@ export function ChatMessage({ message, lob, onSelectScenario }: ChatMessageProps
             <div
               className={
                 hasRelatedSplit
-                  ? "grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]"
+                  ? "grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-stretch"
                   : "block"
               }
             >
               {/* Left Panel: Matching / Related Cases List */}
               {hasRelatedSplit && (
-                <div className="min-w-0 border-b border-slate-200 bg-slate-50/70 p-3 lg:border-r lg:border-b-0 dark:border-zinc-800 dark:bg-zinc-950/50">
-                  <div className="mb-2.5 flex items-center justify-between px-1">
-                    <p className="text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-zinc-300">
-                      Matching Cases
-                    </p>
-                    <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-600 dark:bg-red-950/40 dark:text-red-400">
-                      {allCases.length} found
-                    </span>
-                  </div>
+                <div className="min-w-0 border-b border-slate-200 bg-slate-50/70 lg:relative lg:border-r lg:border-b-0 dark:border-zinc-800 dark:bg-zinc-950/50">
+                  <div className="flex flex-col p-3 lg:absolute lg:inset-0">
+                    <div className="mb-2.5 flex shrink-0 items-center justify-between px-1">
+                      <p className="text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-zinc-300">
+                        Matching Cases
+                      </p>
+                      <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-600 dark:bg-red-950/40 dark:text-red-400">
+                        {allCases.length} found
+                      </span>
+                    </div>
 
-                  <div className="max-h-[520px] space-y-2 overflow-y-auto pr-0.5">
-                    {allCases.map((item, idx) => {
-                      const isSelected = item.id === activeCase.id;
-                      const itemBody =
-                        editedTemplates[item.id] ?? item.emailTemplate ?? "";
-                      return (
-                        <div
-                          key={item.id}
-                          onClick={() => setSelectedId(item.id)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              setSelectedId(item.id);
-                            }
-                          }}
-                          className={`flex cursor-pointer items-start justify-between gap-2 rounded-xl border p-2.5 transition ${
-                            isSelected
-                              ? "border-red-500 bg-white shadow-xs ring-1 ring-red-500/20 dark:border-red-500 dark:bg-zinc-900"
-                              : "border-slate-200/80 bg-white/80 hover:border-red-300 hover:bg-white dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-red-800"
-                          }`}
-                        >
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-zinc-100">
-                              {item.scenario}
-                            </p>
-                            <p className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
-                              {idx === 0 ? "Best Match · " : ""}
-                              {item.category}
-                            </p>
+                    <div className="panel-scroll max-h-[320px] space-y-2 overflow-y-auto pr-1 pb-2 lg:min-h-0 lg:max-h-none lg:flex-1">
+                      {allCases.map((item, idx) => {
+                        const isSelected = item.id === activeCase.id;
+                        const itemBody =
+                          editedTemplates[item.id] ?? item.emailTemplate ?? "";
+                        return (
+                          <div
+                            key={item.id}
+                            onClick={() => setSelectedId(item.id)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setSelectedId(item.id);
+                              }
+                            }}
+                            className={`flex cursor-pointer items-start justify-between gap-2 rounded-xl border p-2.5 transition ${
+                              isSelected
+                                ? "border-red-500 bg-white shadow-xs ring-1 ring-red-500/20 dark:border-red-500 dark:bg-zinc-900"
+                                : "border-slate-200/80 bg-white/80 hover:border-red-300 hover:bg-white dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-red-800"
+                            }`}
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-zinc-100">
+                                {item.scenario}
+                              </p>
+                              <p className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                                {idx === 0 ? "Best Match · " : ""}
+                                {item.category}
+                              </p>
+                            </div>
+
+                            {itemBody && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  copyToClipboard(itemBody, `list-${item.id}`);
+                                }}
+                                className="shrink-0 rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-red-700"
+                              >
+                                {copiedId === `list-${item.id}`
+                                  ? "COPIED"
+                                  : "COPY"}
+                              </button>
+                            )}
                           </div>
-
-                          {itemBody && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                copyToClipboard(itemBody, `list-${item.id}`);
-                              }}
-                              className="shrink-0 rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-red-700"
-                            >
-                              {copiedId === `list-${item.id}`
-                                ? "COPIED"
-                                : "COPY"}
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               )}

@@ -57,6 +57,8 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
   });
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const categoryScrollRef = useRef<HTMLDivElement>(null);
+  const isCategoryPausedRef = useRef(false);
 
   const activeConversation =
     conversations.find((c) => c.id === activeId) ?? conversations[0];
@@ -289,6 +291,42 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
     return [{ name: "All", count: scenarios.length }, ...sorted];
   }, [scenarios]);
 
+  useEffect(() => {
+    const el = categoryScrollRef.current;
+    if (!el || categoryEntries.length <= 1) return;
+
+    let rafId = 0;
+    let direction = 1;
+    let pauseUntil = 0;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min(now - lastTime, 50);
+      lastTime = now;
+
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll > 4 && !isCategoryPausedRef.current && now >= pauseUntil) {
+        const next = el.scrollLeft + direction * dt * 0.035;
+        if (next >= maxScroll) {
+          el.scrollLeft = maxScroll;
+          direction = -1;
+          pauseUntil = now + 1500;
+        } else if (next <= 0) {
+          el.scrollLeft = 0;
+          direction = 1;
+          pauseUntil = now + 1500;
+        } else {
+          el.scrollLeft = next;
+        }
+      }
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [categoryEntries.length]);
+
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-slate-50 font-sans text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
       <Sidebar
@@ -358,7 +396,22 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
         {/* Horizontal SOP Categories Strip */}
         {categoryEntries.length > 1 && (
           <div className="border-b border-slate-200/80 bg-white/90 px-4 py-2.5 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/90 sm:px-6">
-            <div className="category-scroll flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <div
+              ref={categoryScrollRef}
+              onMouseEnter={() => {
+                isCategoryPausedRef.current = true;
+              }}
+              onMouseLeave={() => {
+                isCategoryPausedRef.current = false;
+              }}
+              onTouchStart={() => {
+                isCategoryPausedRef.current = true;
+              }}
+              onTouchEnd={() => {
+                isCategoryPausedRef.current = false;
+              }}
+              className="category-scroll flex items-center gap-1.5 overflow-x-auto pb-1.5"
+            >
               {categoryEntries.map(({ name, count }) => {
                 const isSelected = activeCategory === name;
                 const meta = getCategoryMeta(name);
@@ -372,8 +425,8 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
                     }}
                     className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                       isSelected
-                        ? "bg-gradient-to-r from-red-600 to-red-500 text-white shadow-sm shadow-red-600/20"
-                        : "bg-slate-100/90 text-slate-700 ring-1 ring-slate-200/80 hover:bg-slate-200/70 hover:text-slate-900 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800"
+                        ? "bg-gradient-to-r from-red-600 to-red-500 text-white shadow-sm shadow-red-600/25 ring-1 ring-red-400/40"
+                        : "bg-slate-200/85 text-slate-800 ring-1 ring-slate-300 hover:bg-slate-300/80 hover:text-slate-950"
                     }`}
                   >
                     <span
@@ -386,7 +439,7 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
                       className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
                         isSelected
                           ? "bg-white/20 text-white"
-                          : "bg-white text-slate-500 ring-1 ring-slate-200/80 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700"
+                          : "bg-white text-slate-700 ring-1 ring-slate-300/80"
                       }`}
                     >
                       {count}

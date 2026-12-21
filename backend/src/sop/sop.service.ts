@@ -148,27 +148,6 @@ export class SopService {
         if (explicit.subScenarios?.length && !dto.subScenario) {
           return this.buildSubScenarioSelection(explicit);
         }
-        const wantsSkip =
-          /\b(skip|without details|placeholder|direct|bina details)\b/i.test(
-            rawMessage,
-          );
-        const missingRequired =
-          !dto.customerName?.trim() || !dto.agentName?.trim();
-        if (
-          dto.lob !== 'voice' &&
-          missingRequired &&
-          !wantsSkip &&
-          dto.lastScenarioId !== explicit.id
-        ) {
-          return this.buildAskDetailsResponse(
-            explicit,
-            dto,
-            undefined,
-            undefined,
-            false,
-            query,
-          );
-        }
         return this.buildSopResponse(
           explicit,
           dto,
@@ -191,9 +170,9 @@ export class SopService {
         dto.lastScenarioId,
         hasImage
           ? {
-              base64: dto.imageBase64!.trim(),
-              mimeType: dto.imageMimeType?.trim() || 'image/jpeg',
-            }
+            base64: dto.imageBase64!.trim(),
+            mimeType: dto.imageMimeType?.trim() || 'image/jpeg',
+          }
           : undefined,
         dto.lob,
       );
@@ -734,9 +713,9 @@ CRITICAL RULES:
 
 Input JSON:
 ${JSON.stringify({
-  mandatoryChecks: base.mandatoryChecks,
-  agentGuidance: base.agentGuidance,
-})}`;
+      mandatoryChecks: base.mandatoryChecks,
+      agentGuidance: base.agentGuidance,
+    })}`;
 
     try {
       const response = await fetch(url, {

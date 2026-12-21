@@ -84,8 +84,8 @@ export function ChatMessage({ message, lob, onSelectScenario }: ChatMessageProps
       )}
 
       <div
-        className={`flex max-w-[96%] flex-col ${
-          hasSopCard ? "w-full sm:max-w-[96%]" : "sm:max-w-[80%]"
+        className={`flex min-w-0 max-w-[96%] flex-col ${
+          hasSopCard ? "w-full flex-1 sm:max-w-[96%]" : "sm:max-w-[80%]"
         } ${isUser ? "items-end" : "items-start"}`}
       >
         {hasSopCard && activeCase ? (
@@ -105,13 +105,13 @@ export function ChatMessage({ message, lob, onSelectScenario }: ChatMessageProps
             <div
               className={
                 hasRelatedSplit
-                  ? "grid grid-cols-1 lg:grid-cols-[290px_1fr]"
+                  ? "grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]"
                   : "block"
               }
             >
               {/* Left Panel: Matching / Related Cases List */}
               {hasRelatedSplit && (
-                <div className="border-b border-slate-200 bg-slate-50/70 p-3 lg:border-r lg:border-b-0 dark:border-zinc-800 dark:bg-zinc-950/50">
+                <div className="min-w-0 border-b border-slate-200 bg-slate-50/70 p-3 lg:border-r lg:border-b-0 dark:border-zinc-800 dark:bg-zinc-950/50">
                   <div className="mb-2.5 flex items-center justify-between px-1">
                     <p className="text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-zinc-300">
                       Matching Cases
@@ -176,13 +176,13 @@ export function ChatMessage({ message, lob, onSelectScenario }: ChatMessageProps
               )}
 
               {/* Right Panel: Quick Preview (Checks + Guidance + Editable Email Template) */}
-              <div className="space-y-3.5 p-4">
+              <div className="min-w-0 space-y-3.5 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-zinc-800">
-                  <div className="flex items-center gap-2.5">
-                    <span className="rounded-md bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-600 ring-1 ring-red-100 dark:bg-red-950/40 dark:text-red-400 dark:ring-red-900/50">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                    <span className="shrink-0 rounded-md bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-600 ring-1 ring-red-100 dark:bg-red-950/40 dark:text-red-400 dark:ring-red-900/50">
                       {activeCase.category}
                     </span>
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+                    <h3 className="min-w-0 break-words text-base font-semibold leading-snug text-slate-900 dark:text-zinc-100">
                       {activeCase.scenario}
                     </h3>
                   </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CaseContext,
   Conversation,
@@ -10,6 +10,7 @@ import {
   SelectedImage,
   withBasePath,
 } from "../types/chat";
+import { getCategoryMeta } from "./categoryMeta";
 import { ChatInput } from "./ChatInput";
 import { ChatMessage } from "./ChatMessage";
 import { Sidebar } from "./Sidebar";
@@ -45,6 +46,7 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [scenarios, setScenarios] = useState<RelatedScenario[]>([]);
   const [caseContext, setCaseContext] = useState<CaseContext>({
     customerName: "",
@@ -275,6 +277,18 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
 
   const messages = activeConversation?.messages ?? [];
 
+  const categoryEntries = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of scenarios) {
+      counts.set(s.category, (counts.get(s.category) ?? 0) + 1);
+    }
+    const sorted = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12)
+      .map(([name, count]) => ({ name, count }));
+    return [{ name: "All", count: scenarios.length }, ...sorted];
+  }, [scenarios]);
+
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-slate-50 font-sans text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
       <Sidebar
@@ -282,6 +296,8 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
         scenarios={scenarios}
         activeCategory={activeCategory}
         activeScenarioId={getLastScenarioId()}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onSelectCategory={(cat) => setActiveCategory(cat)}
@@ -338,6 +354,49 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
             )}
           </div>
         </header>
+
+        {/* Horizontal SOP Categories Strip */}
+        {categoryEntries.length > 1 && (
+          <div className="border-b border-slate-200/80 bg-white/90 px-4 py-2.5 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/90 sm:px-6">
+            <div className="category-scroll flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {categoryEntries.map(({ name, count }) => {
+                const isSelected = activeCategory === name;
+                const meta = getCategoryMeta(name);
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => {
+                      setActiveCategory(name);
+                      setSearchQuery("");
+                    }}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                      isSelected
+                        ? "bg-gradient-to-r from-red-600 to-red-500 text-white shadow-sm shadow-red-600/20"
+                        : "bg-slate-100/90 text-slate-700 ring-1 ring-slate-200/80 hover:bg-slate-200/70 hover:text-slate-900 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    <span
+                      className={isSelected ? "text-white" : meta.lightIconColor}
+                    >
+                      {meta.icon("h-3.5 w-3.5")}
+                    </span>
+                    <span>{name}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
+                        isSelected
+                          ? "bg-white/20 text-white"
+                          : "bg-white text-slate-500 ring-1 ring-slate-200/80 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Messages Area */}
         <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">

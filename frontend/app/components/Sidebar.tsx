@@ -112,9 +112,9 @@ export function Sidebar({
             isLight ? "border-slate-200/80" : "border-slate-800/80"
           }`}
         >
-          <Link href="/" className="group flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl p-1.5 ring-1 transition group-hover:ring-red-500/40 ${
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl p-1.5 ring-1 ${
                 isLight
                   ? "bg-slate-50 ring-slate-200"
                   : "bg-slate-900/90 ring-slate-800"
@@ -131,7 +131,7 @@ export function Sidebar({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <p
-                  className={`truncate text-sm font-bold tracking-wide transition group-hover:text-red-500 ${
+                  className={`truncate text-sm font-bold tracking-wide ${
                     isLight ? "text-slate-900" : "text-white"
                   }`}
                 >
@@ -148,28 +148,14 @@ export function Sidebar({
                 </span>
               </div>
               <p
-                className={`mt-0.5 flex items-center gap-1 text-[11px] transition ${
-                  isLight
-                    ? "text-slate-500 group-hover:text-slate-700"
-                    : "text-slate-400 group-hover:text-slate-300"
+                className={`mt-0.5 text-[11px] ${
+                  isLight ? "text-slate-500" : "text-slate-400"
                 }`}
               >
-                <svg
-                  className="h-3 w-3"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m12 19-7-7 7-7" />
-                  <path d="M19 12H5" />
-                </svg>
-                All QMS Workspaces
+                Quality Management AI
               </p>
             </div>
-          </Link>
+          </div>
 
           <button
             type="button"

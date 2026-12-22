@@ -50,7 +50,7 @@ export default function LoginPage() {
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
 
-      router.push("/");
+      router.push("/email");
     } catch {
       setError("Unable to reach the server. Please try again.");
     } finally {
@@ -337,12 +337,6 @@ export default function LoginPage() {
                 Remember me
               </label>
 
-              <Link
-                href="/"
-                className="text-xs font-medium text-slate-500 transition hover:text-red-600"
-              >
-                &larr; Back to QMS Hub
-              </Link>
             </div>
 
             <button

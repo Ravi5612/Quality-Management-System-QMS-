@@ -41,13 +41,7 @@ export default function MyntraChatPage() {
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
-            href="/"
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
-          >
-            &larr; Back to QMS Hub
-          </Link>
-          <Link
-            href="/myntra-voice"
+            href="/voice"
             className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-red-700"
           >
             Open Myntra Voice QMS

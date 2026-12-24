@@ -75,22 +75,16 @@ export class SopService {
   private readonly logger = new Logger(SopService.name);
 
   private getScenariosForLob(lob?: LobType): SopScenario[] {
-    if (lob === 'voice') {
+    if (lob === 'voice' || lob === 'chat') {
       return VOICE_SCENARIOS;
-    }
-    if (lob === 'chat') {
-      return [];
     }
     // Default / 'email': keep original 558 Email SOPs & Quick Replies strictly untouched
     return EMAIL_ALL_SCENARIOS;
   }
 
   private getCuratedForLob(lob?: LobType): SopScenario[] {
-    if (lob === 'voice') {
+    if (lob === 'voice' || lob === 'chat') {
       return VOICE_SCENARIOS;
-    }
-    if (lob === 'chat') {
-      return [];
     }
     return EMAIL_CURATED_SCENARIOS;
   }
@@ -271,9 +265,10 @@ export class SopService {
               }
             }
 
-            // Step 2: For Email, ask for missing Case Details first; for Voice, show SOP immediately
+            // Step 2: For Email, ask for missing Case Details first; for Voice & Chat, show SOP immediately
             if (
               dto.lob !== 'voice' &&
+              dto.lob !== 'chat' &&
               aiResult.intent === 'sop_match' &&
               missingRequired &&
               !wantsSkip &&

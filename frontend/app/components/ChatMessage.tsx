@@ -12,6 +12,8 @@ interface ChatMessageProps {
 
 export function ChatMessage({ message, lob, onSelectScenario }: ChatMessageProps) {
   const isVoice = lob === "voice";
+  const isChat = lob === "chat";
+  const isVoiceOrChat = isVoice || isChat;
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string>(
     message.scenarioId || "primary",
@@ -247,9 +249,11 @@ export function ChatMessage({ message, lob, onSelectScenario }: ChatMessageProps
                         <p className="text-xs font-bold tracking-wide text-slate-600 uppercase dark:text-zinc-400">
                           {isVoice
                             ? "Voice Call Script (Editable)"
-                            : "Email Template (Editable)"}
+                            : isChat
+                              ? "Live Chat Response (Editable)"
+                              : "Email Template (Editable)"}
                         </p>
-                        {!isVoice && activeCase.emailSubject && (
+                        {!isVoiceOrChat && activeCase.emailSubject && (
                           <p className="truncate text-sm font-medium text-slate-800 dark:text-zinc-200">
                             Subject: {activeCase.emailSubject}
                           </p>
@@ -297,7 +301,11 @@ export function ChatMessage({ message, lob, onSelectScenario }: ChatMessageProps
                               />
                               <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
                             </svg>
-                            {isVoice ? "Copy Script" : "Copy Email"}
+                            {isVoice
+                              ? "Copy Script"
+                              : isChat
+                                ? "Copy Chat Reply"
+                                : "Copy Email"}
                           </>
                         )}
                       </button>
@@ -310,7 +318,7 @@ export function ChatMessage({ message, lob, onSelectScenario }: ChatMessageProps
                           [activeCase.id]: e.target.value,
                         }))
                       }
-                      rows={isVoice ? 7 : 11}
+                      rows={isVoiceOrChat ? 7 : 11}
                       className="w-full resize-y bg-white p-4 font-sans text-sm leading-relaxed text-slate-700 focus:outline-none dark:bg-zinc-950 dark:text-zinc-300"
                     />
                   </div>

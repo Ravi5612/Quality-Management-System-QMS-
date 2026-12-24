@@ -484,7 +484,9 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
                   mandatory checks, advisor steps, and a{" "}
                   {lob === "voice"
                     ? "ready-to-use voice call script."
-                    : "ready-to-copy email template."}
+                    : lob === "chat"
+                      ? "ready-to-send live chat response."
+                      : "ready-to-copy email template."}
                 </p>
               </div>
             ) : (

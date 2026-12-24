@@ -4,7 +4,7 @@ export const SOP_EXCEL_SCENARIOS: SopScenario[] = [
   {
     id: 'excel-roh-probed-more-info',
     category: 'Return / Exchange',
-    scenario: 'ROH Cases — Probed for More Information',
+    scenario: 'ROH Cases - Probed for more information',
     subScenarios: [
       'Customer dispute that place the order and received the wrong product',
       'Customer dispute that received the product but after use product was defective',
@@ -79,7 +79,7 @@ export const SOP_EXCEL_SCENARIOS: SopScenario[] = [
   {
     id: 'excel-guided-exchange-wpr-voice',
     category: 'Return / Exchange',
-    scenario: 'Wrong Product (Guided Exchange WPR)',
+    scenario: 'Wrong Product',
     subScenarios: [
       'Customer dispute that place the order and received the wrong product',
       'Customer dispute that place the order and return/exchange on hold',
@@ -145,11 +145,15 @@ export const SOP_EXCEL_SCENARIOS: SopScenario[] = [
       'OFP <= 1 day: Before 8 PM wait till 8 PM; After 8 PM wait 24 hours.',
     ],
     emailSubject: 'Pickup Attempt Dispute — Order {{orderId}}',
-    emailTemplate: `[VOICE CALL SCRIPT]
+    emailTemplate: `[VOICE / CHAT SCRIPT — Fake Pickup Attempt]
 
-"I sincerely apologize for the missed pickup attempt for {{productName}}, {{customerName}}. I have raised/updated a priority pickup task ({{incidentId}}) with our logistics team, and we will try to reattempt the pickup within the next 24 hours and follow up until [Task TAT].
+"As per our records, the pickup partner was out for pickup on [Date]. However, the attempt was marked as failed due to a reschedule request. May I kindly confirm whether the pickup attempt was successfully completed?
 
-[For 3PL Pickups]: Please note this pickup is OTP-based — kindly share the OTP only when the delivery executive reaches your doorstep."`,
+Thank you for bringing this to our attention. A ticket ({{incidentId}}) has been raised for your concern, and we will proactively follow up and provide an update on or before [Task TAT]. Be assured that the next pickup attempt will be completed within the next 24 hours.
+
+You can track the status of your ticket via the Help Center on the Myntra App or Website.
+
+[For 3PL Pickups Only]: Please do not share any OTP with the pickup executive until they arrive at your doorstep."`,
     source: 'sop-excel',
     lobs: ['voice'],
   },
@@ -187,11 +191,15 @@ export const SOP_EXCEL_SCENARIOS: SopScenario[] = [
       'If Cx wants to cancel at doorstep: FKL Cancellation OTP -> IVR/SMS/Email consent within 24h -> RTO within 24h -> Refund.',
     ],
     emailSubject: 'Delivery Attempt Dispute — Order {{orderId}}',
-    emailTemplate: `[VOICE CALL SCRIPT]
+    emailTemplate: `[VOICE / CHAT SCRIPT — Fake Delivery Attempt]
 
-"I apologize for the inconvenience with the delivery attempt for {{productName}}, {{customerName}}. I have raised a priority ticket ({{incidentId}}) with our delivery team, and we will reattempt delivery within the next 24 hours.
+"As per our records, the delivery partner was out for delivery on [Date]. However, the attempt was marked as failed due to a reschedule request. May I kindly confirm whether the delivery attempt was successfully completed?
 
-Important: Please do NOT share any order cancellation OTP with the delivery executive if you still want the product delivered."`,
+Thank you for bringing this to our attention. A ticket ({{incidentId}}) has been raised for your concern, and we will proactively follow up and provide an update on or before [Task TAT]. Rest assured, the next delivery attempt will be completed within 24 hours.
+
+You can track the status of your ticket through the Help Center on both the Myntra App and Website.
+
+[For Flipkart Logistics (FKL) Only]: Please do NOT share any cancellation OTP with the delivery executive unless they are at your doorstep and you want to cancel the order."`,
     source: 'sop-excel',
     lobs: ['voice'],
   },
@@ -215,16 +223,25 @@ Important: Please do NOT share any order cancellation OTP with the delivery exec
     mandatoryChecks: [
       'ML/FKL/Ekart pickups are NOT OTP-based; all 3PL pickups ARE OTP-based (inform Cx not to share OTP until SDA reaches doorstep).',
       'Overall 3 attempts are made to pick up the item.',
-      'Educate Cx on Pickup Promise Date / TAT, QC (approved vs non-approved), and Refund TAT (Article 0002).',
+      'QC + Refund TAT: Ekart/FKL Open Box = Instant (max 24h) | Ekart/FKL Closed Box = 8 Business Days | 3PL Open Box (Delhivery/ECom) = 48 Hours | 3PL Closed Box = 7 days pickup + 8 Business Days (ECom 7 BD) | Self-Ship = 3 Business Days.',
     ],
     agentGuidance: [
       'Issue Type: Return/Exchange > Where is my pickup? > Time taken for Pickup (SA Level: Return).',
-      'Add clear notes in the INC.',
+      'If Pickup Done status not updated: Tag Refund > refund pending > Time taken for refund (24h for EK/FKL Open Box; 48h for 3PL/Closed Box).',
     ],
     emailSubject: 'Pickup Schedule — Order {{orderId}}',
-    emailTemplate: `[VOICE CALL SCRIPT]
+    emailTemplate: `[VOICE / CHAT SCRIPT — Pickup Status & QC/Refund TAT]
 
-"Your return pickup for {{productName}} is scheduled and will usually be picked up by [Pick-Up Promise Date / TAT], {{customerName}}. Our logistics partner makes up to 3 pickup attempts. Once picked up and quality-checked, your refund will be initiated as per standard timelines. [For 3PL: Please share the pickup OTP only when the executive is at your doorstep.]"`,
+[Out for Pickup]:
+"We are pleased to inform you that the pickup partner is currently en route to collect {{productName}}. Please be assured that the pickup will be completed by the end of the day today. Our logistics partner makes up to 3 attempts."
+
+[Pickup Done Status Not Updated — Ekart/FKL Open Box]:
+"As per our records, the pickup partner is still showing out for pickup today. Please wait 24 hours for the quality check status to update—your refund will be initiated promptly once updated."
+
+[Pickup Done Status Not Updated — 3PL & Closed Box]:
+"Please wait 48 hours for the quality check status to be updated. Once updated, the refund will be initiated (Closed Box QC + WH TAT: up to 8 Business Days; 3PL Open Box: within 48 hours)."
+
+[For 3PL Pickups]: "Please do not share any OTP until the pickup executive reaches your doorstep."`,
     source: 'sop-excel',
     lobs: ['voice'],
   },
@@ -289,9 +306,15 @@ Important: Please do NOT share any order cancellation OTP with the delivery exec
       'Advise Cx NOT to create a Return/Exchange request while investigation is in progress.',
     ],
     emailSubject: 'Missing Item Investigation — Order {{orderId}}',
-    emailTemplate: `[VOICE CALL SCRIPT]
+    emailTemplate: `[VOICE / CHAT SCRIPT — Missing Component (Partial / Full)]
 
-"I sincerely apologize that {{productName}} was missing from your delivered package, {{customerName}}. I have registered a priority investigation ticket ({{incidentId}}) for this. Please do not create any return or exchange request while our team investigates this—we will update you within [Task TAT]."`,
+[Step 1 — Probing]:
+"I understand it is disappointing to receive an incomplete/empty package for {{productName}}, {{customerName}}, and I apologize for the unpleasant experience. [For Partial: Kindly confirm if the product is unused, unwashed with all price tags and stickers intact.] To investigate further, what was the condition of the package—was it tampered with (delivered in open condition or re-sealed with cello tape/adhesive)?"
+
+[Step 2 — Post Ticket Raised]:
+"Thank you for sharing the details. A priority ticket ({{incidentId}}) has been raised for the missing item, and we will investigate and provide an update by [Task TAT].
+
+Mandatory Note: Please do NOT create a return/exchange from your side while the ticket is under investigation (if already created, please cancel it). Need not worry about the return window expiring—if approved, we will create the return on your behalf."`,
     source: 'sop-excel',
     lobs: ['voice'],
   },
@@ -330,7 +353,7 @@ Important: Please do NOT share any order cancellation OTP with the delivery exec
   {
     id: 'excel-change-address-phone-size-voice',
     category: 'Order',
-    scenario: 'Change of Address / Mobile Number / Size Post-Placing Order',
+    scenario: 'Change of address/mobile number/order size of the order post-placing the order',
     keywords: [
       'change address',
       'change phone',
@@ -453,7 +476,7 @@ I have logged/updated your concern under {{incidentId}} so our logistics team pr
   {
     id: 'excel-otp-authentication-unable-to-verify',
     category: 'Account / Security',
-    scenario: 'Unable to verify (OTP Authentication)',
+    scenario: 'Unable to verify',
     subScenarios: [
       'Cx does not have the phone number handy & unable to share OTP',
       'Cx states registered mobile number does NOT have incoming service active',
@@ -496,7 +519,7 @@ I have logged/updated your concern under {{incidentId}} so our logistics team pr
   {
     id: 'excel-call-transfer-unhappy-resolution',
     category: 'Escalation / Voice',
-    scenario: 'Unhappy with resolution (Call Transfer SOP)',
+    scenario: 'Unhappy with resolution',
     subScenarios: [
       'Customer threatens to go on Social Media / consumer forum / CEO / legal (FIR/Court/Police)',
       'Customer states CS agent contacted unofficially OR abused customer (VOICE)',
@@ -545,7 +568,7 @@ Transfer / Escalation Script (No Callback Promise for ED):
   {
     id: 'excel-call-drop-redial-feature',
     category: 'Voice / Redial',
-    scenario: 'Call Drop (Redial Feature)',
+    scenario: 'Call Drop',
     subScenarios: [
       'Customer disconnected the call between conversation',
       'Customer did not respond over the call',
@@ -584,38 +607,60 @@ Transfer / Escalation Script (No Callback Promise for ED):
     lobs: ['voice'],
   },
   {
-    id: 'excel-return-exchange-created-policy',
+    id: 'excel-return-exchange-created',
     category: 'Return / Exchange',
-    scenario: 'Return/Exchange Created & Policy (Non-Ret/Ex, Alteration, One8)',
+    scenario: 'Return/Exchange Created',
     keywords: [
       'return exchange created',
+      'self serve',
+      'open ended exchange',
+      '11:59 pm',
+      'outbound',
+    ],
+    mandatoryChecks: [
+      'CC CANNOT create an Open-Ended Exchange; Cx can create return/exchange until 11:59 PM on the last day of window.',
+      'If Cx agrees to self-serve: guide Cx to create return/exchange from Myntra App -> Profile -> Orders.',
+      'If CC creates Return/Exchange on Cx behalf: Tag Queue Outbound, Status Pending, and share Pickup/Refund or Delivery TAT.',
+    ],
+    agentGuidance: [
+      'If Cx agrees to self-serve: Tag Return/Exchange > How do I return/exchange this item? > Return/Exchange Created (Inbound, Resolved).',
+      'If CC creates Return/Exchange on Cx behalf: Tag Queue Outbound, Status Pending, share Pickup/Refund or Delivery TAT.',
+    ],
+    emailSubject: 'Return/Exchange Created — Voice Call Script',
+    emailTemplate: `[VOICE CALL SCRIPT]
+
+"{{customerName}}, regarding your {{productName}} ({{orderId}}):
+
+[If Eligible — Self-Serve]: You can create the return or exchange directly from the Myntra App -> Profile -> Orders -> Select Item -> Return/Exchange before 11:59 PM on the last day of your return window."`,
+    source: 'sop-excel',
+    lobs: ['email', 'voice', 'chat'],
+  },
+  {
+    id: 'excel-return-exchange-serviceability-policy',
+    category: 'Return / Exchange',
+    scenario: 'Return/Exchange serviceability/policy',
+    keywords: [
+      'serviceability',
       'alteration',
       'cloudtailor',
       'one8',
       'non-returnable',
       'non-exchangeable',
-      'open ended exchange',
       '14 days',
-      '11:59 pm',
     ],
     mandatoryChecks: [
       'One8 Brand Exception: Items can ONLY be returned; exchange cannot be accommodated under any circumstances.',
       'Alteration (CloudTailor): Check Issue Log for Order > Alteration > Query. If blocked by alteration team, inform Cx and route to WhatsApp Alteration channel.',
       'For ROH/EOH on Non-Returnable/Non-Exchangeable items: complaint accepted ONLY within 14 days from delivery.',
-      'CC CANNOT create an Open-Ended Exchange; Cx can create return/exchange until 11:59 PM on the last day of window.',
       'If Exchange-Only item has required size out of stock (non-ROH): accommodate Return request as exception.',
     ],
     agentGuidance: [
       'Non-Ret & Non-Ex: Tag Return/Exchange > Pickup/Exchange serviceability/policy > Return/Exchange serviceability/policy (Status: Resolved, Level: Item).',
-      'If Cx agrees to self-serve: Tag Return/Exchange > How do I return/exchange this item? > Return/Exchange Created (Inbound, Resolved).',
-      'If CC creates Return/Exchange on Cx behalf: Tag Queue Outbound, Status Pending, share Pickup/Refund or Delivery TAT.',
     ],
-    emailSubject: 'Return/Exchange Policy — Voice Call Script',
+    emailSubject: 'Return/Exchange Serviceability & Policy — Voice Call Script',
     emailTemplate: `[VOICE CALL SCRIPT]
 
 "{{customerName}}, regarding your {{productName}} ({{orderId}}):
-
-[If Eligible — Self-Serve]: You can create the return or exchange directly from the Myntra App -> Profile -> Orders -> Select Item -> Return/Exchange before 11:59 PM on the last day of your return window.
 
 [If Non-Returnable / Non-Exchangeable]: As mentioned on the Product Display Page, this item falls under the non-returnable/non-exchangeable category, so we won't be able to process a return or exchange.
 
@@ -626,7 +671,7 @@ Transfer / Escalation Script (No Callback Promise for ED):
   {
     id: 'excel-incorrect-reason-wpr-15day-rule',
     category: 'Return / Exchange',
-    scenario: 'Incorrect Reason Selected While Return Creation (WPR 15-Day Exception)',
+    scenario: 'Incorrect Reason selected while Return creation',
     keywords: [
       'incorrect reason',
       '15 days',
@@ -705,7 +750,7 @@ Once created, an automatic verification task will be generated and we will share
   {
     id: 'excel-dispute-incorrectly-marked-delivered',
     category: 'Delivery',
-    scenario: 'Dispute — Incorrectly Marked Delivered (Re-investigation 5-Day Rule)',
+    scenario: 'Dispute - Incorrectly Marked Delivered',
     keywords: [
       'dispute incorrectly marked delivered',
       'reinvestigation delivered',
@@ -737,7 +782,7 @@ Once created, an automatic verification task will be generated and we will share
   {
     id: 'excel-order-cancellation-request',
     category: 'Order',
-    scenario: 'Customer Initiated Order Cancellation',
+    scenario: 'Customer Initiated/Requested Order Cancellation',
     subScenarios: [
       'Customer wants to cancel product as order got delayed in delivery/shipping',
       'Order status is WIP / Packed or cancellation already raised but not cancelled',
@@ -781,7 +826,7 @@ Once created, an automatic verification task will be generated and we will share
   {
     id: 'excel-delivery-status-not-updated',
     category: 'Return / Exchange',
-    scenario: 'Delivery Status Not Updated (Delivered on App Remains Shipped)',
+    scenario: 'Delivery status not updated',
     keywords: [
       'delivery status not updated',
       'time taken to mark order delivered',
@@ -801,20 +846,23 @@ Once created, an automatic verification task will be generated and we will share
       'Issue Type (Post SLA): Return/Exchange > How do I return/exchange this item? > Delivery status not updated (Selector: Mark Order as - Delivered, SA Level: Packet).',
     ],
     emailSubject: 'Delivery Status Not Updated — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
+    emailTemplate: `[VOICE / CHAT SCRIPT — Order Status Not Updated as Delivered]
 
-"Thank you for confirming that you received {{productName}} ({{orderId}}), {{customerName}}. Could you please share the approximate time it was delivered?
+[Within 24h FKL/ML or 48h 3PL]:
+"As far as I have checked, {{productName}} ({{orderId}}) was delivered today. It takes up to 24 hours (ML/FKL) or 48 hours (3PL) for the delivery status to update in the app. Please wait for this timeline—if it remains unchanged after 24/48 hours, reach out to us and we will help resolve it."
 
-[If within 24h ML/FKL or 48h 3PL]: It takes up to 24 hours (for ML/FKL) or 48 hours (for 3PL) from delivery for the app status to update automatically — please allow this time.
-
-[If SLA crossed]: Since the timeline has crossed, please share clear photos of the product and barcode sticker (for Non-PPMP) via the Help Text link. I am raising a priority ticket so we can mark it delivered within [Task TAT]."`,
+[Post 24h FKL/ML or 48h 3PL]:
+"We are sorry that your order is not marked as delivered yet. To prioritize this:
+- [PPMP]: Please share clear images of the product along with brand details.
+- [Non-PPMP]: Please share clear images of the product along with the barcode.
+Let me forward this right away—we will share further updates on or before [Task TAT]. You can track your ticket in the Help Center on the Myntra App or Website."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
   },
   {
     id: 'excel-change-mode-of-refund',
     category: 'Refund',
-    scenario: 'Cancel Return/Exchange — Change Mode of Refund',
+    scenario: 'Change mode of Refund',
     keywords: [
       'change mode of refund',
       'refund mode',
@@ -843,7 +891,7 @@ Once created, an automatic verification task will be generated and we will share
   {
     id: 'excel-tag-loop-wrong-unreadable',
     category: 'Return / Exchange',
-    scenario: 'Tag Loop Wrong / Unreadable (Maturity, Cohort & Pincode Action A/B)',
+    scenario: 'Tag Loop Wrong/Unreadable',
     keywords: [
       'tag loop wrong',
       'tag loop unreadable',
@@ -879,7 +927,7 @@ Once created, an automatic verification task will be generated and we will share
   {
     id: 'excel-tag-loop-damaged-detached-missing',
     category: 'Return / Exchange',
-    scenario: 'Tag Loop Damaged / Detached / Missing (90-Day Exception Log <= 3)',
+    scenario: 'Tag Loop Damaged/Detached/Missing',
     keywords: [
       'tag loop damaged',
       'tag loop detached',
@@ -916,7 +964,8 @@ Once created, an automatic verification task will be generated and we will share
   {
     id: 'excel-scheduled-quicker-delivery-mnow',
     category: 'Delivery',
-    scenario: 'Scheduled / Quicker Delivery Not Available (M-Express, M-Express+, MNOW)',
+    scenario: 'Scheduled/Quicker Delivery Not Available',
+
     keywords: [
       'scheduled delivery',
       'quicker delivery',
@@ -946,5 +995,180 @@ Once created, an automatic verification task will be generated and we will share
 For future orders, you can check M-Express (2–3 days) or MNOW (30 mins – 2 hrs) availability directly on the product page and checkout for your pincode."`,
     source: 'sop-excel',
     lobs: ['email', 'voice', 'chat'],
+  },
+  {
+    id: 'word-refund-rrn-arn-tat',
+    category: 'Refund',
+    scenario: 'Refund Pending / RRN & ARN Status / Payment Mode TAT',
+    keywords: [
+      'refund pending',
+      'rrn',
+      'arn',
+      '104 hours',
+      'pps blank',
+      'bank_account_updated',
+      'neft',
+      'upi',
+      'net banking',
+      'credit card',
+      'myntra credit',
+      'myncash',
+      'paylater',
+      'lazypay',
+    ],
+    mandatoryChecks: [
+      'Refund TAT by Payment Mode (Day 1 = Refund Initiated Date): UPI = 1 day | NEFT = 1 day | Wallets = 1 day (max 2d) | Debit/Credit Card = 5 days | Paylater/Lazypay = 5 days | Net Banking = 7 days | EMI = 7 days | Myntra Credit/SuperCoins/Gift Card = 2 hrs (max 2d).',
+      'Pending UPI/Card/Net Banking Refund: Ask Cx to wait 104 hours for refund processing.',
+      'PPS Blank (Cancellation/Return): Inform Cx refund is not initiated yet and will be processed within 24 hours.',
+      'RRN Pending Customer Action: Ask Cx to edit bank details under My Myntra Account (PPS retries in 3–4 hours; if unable, log out & log back in).',
+    ],
+    agentGuidance: [
+      'Issue Type: Refund > Return-refund pending > Time taken for refund / Refunded TAT shared / Refunded-Shared Bank ref (when RRN/ARN shared) / ARN Number Required (when ARN missing post TAT).',
+      'For Cancellation: Refund > Order Cancelled/RTO/LOST > Refunded TAT shared / Refunded-Shared Bank ref.',
+    ],
+    emailSubject: 'Refund Status & RRN/ARN — Voice / Chat Script',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Refund Status]
+
+[Pending (104 Hours)]:
+"A refund of Rs. [Amount] was initiated on [Date] and is currently pending. Please wait up to 104 hours for the refund to be processed (this is the maximum timeframe)."
+
+[PPS Blank (24 Hours)]:
+"Your order has been cancelled, and the refund of Rs. [Amount] for {{productName}} is expected to be initiated within the next 24 hours."
+
+[RRN Success — Share Bank Reference]:
+"Your refund of Rs. [Amount] was initiated on [Date] and will be credited to your [UPI (1 day) / NEFT (1 day) / Card (5 days) / Net Banking (7 days)] within [TAT]. Your refund reference number (RRN/ARN) is [RRN/ARN]—please share this with your bank support team if needed."
+
+[Myntra Credit / MynCash]:
+"Your refund of Rs. [Amount] has been credited to your Myntra Credit / MynCash. Note that original credit validity does not extend on returns/cancellations."`,
+    source: 'sop-excel',
+    lobs: ['voice', 'chat'],
+  },
+  {
+    id: 'word-invoice-gt-charges',
+    category: 'Order',
+    scenario: 'Invoice Request & GT Charges',
+    keywords: [
+      'invoice',
+      'get invoice',
+      'gt charges',
+      'goods and transport',
+      'adidas invoice',
+      'h&m invoice',
+      'before august 2019',
+      'corrupted invoice',
+    ],
+    mandatoryChecks: [
+      'Cancelled Order: Invoice CANNOT be shared on a cancelled order.',
+      'Shipped Order (not delivered): Educate Cx to download invoice from App once delivered.',
+      'Unable to download / Corrupted / Pre-Aug 2019: Check if downloadable and send via InApp; if failing, highlight to TL/TC via Internal Highlight Form (Pending, 48h TAT).',
+      'Adidas or H&M Invoice: Fill form and share 48 hours TAT (Status: Pending).',
+      'GT Charges: Accounted separately for logistics/handling; dedicated invoice shared within 24 to 72 hours from delivery.',
+    ],
+    agentGuidance: [
+      'Issue Type: Order > Invoice Related > Invoice Shared (or GT charges Enquiry for GT charges, SA Level: Order/Packet/Item).',
+    ],
+    emailSubject: 'Invoice & GT Charges — Voice / Chat Script',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Invoice & GT Charges]
+
+[Self-Serve Steps]:
+"You can download the invoice from the Myntra App: Go to 'My Orders' -> select the delivered item -> tap 'Get Invoice' below the item (the complete packet invoice will download)."
+
+[Pre-Aug 2019 / Corrupted / Adidas / H&M]:
+"I have escalated your invoice request to our team—please allow up to 48 hours for the invoice to be shared."
+
+[GT Charges]:
+"Rs. [Amount] has been levied as Goods & Transport (GT) charges for logistical and handling expenses. A dedicated invoice for GT charges will be shared within 24 to 72 hours from delivery."`,
+    source: 'sop-excel',
+    lobs: ['voice', 'chat'],
+  },
+  {
+    id: 'word-warranty-nexxbase',
+    category: 'Return / Exchange',
+    scenario: 'Warranty Related (Non-Returnable Manufacturing Defect)',
+    keywords: [
+      'warranty',
+      'nexxbase',
+      'manufacturing defect',
+      '8882132132',
+      'denial letter',
+    ],
+    mandatoryChecks: [
+      'Confirm item is non-returnable/non-exchangeable as per policy, but covered under 1-year brand warranty for manufacturing defects.',
+      'Share brand support details (Nexxbase: 8882132132 / support@nexxbase.com).',
+      'If brand is unable to resolve, ask Cx to share the denial letter for further assistance.',
+    ],
+    agentGuidance: [
+      'Issue Type: Return/Exchange > Pickup return/exchange serviceability policy > Return exchange serviceability policy.',
+    ],
+    emailSubject: 'Warranty Claim — Voice / Chat Script',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Warranty Claim]
+
+"This product is not eligible for return or exchange under our return policy, {{customerName}}. However, it is covered under a 1-year warranty for manufacturing defects. You can contact the brand directly at 8882132132 or support@nexxbase.com. If the brand is unable to resolve the issue, please share the denial letter with us so we can assist you further."`,
+    source: 'sop-excel',
+    lobs: ['voice', 'chat'],
+  },
+  {
+    id: 'word-task-followup-scripts',
+    category: 'Escalation / Voice',
+    scenario: 'Task Raised / Delayed Response / Already Raised',
+    keywords: [
+      'task raised',
+      'already raised',
+      'delayed response',
+      'ticket status',
+      'follow up',
+      'help center',
+    ],
+    mandatoryChecks: [
+      'Check if a task is already raised before creating a new one.',
+      'If delayed past expected timeline, assure Cx of an update within the next 24 hours.',
+      'Remind Cx they can track ticket status anytime via Help Center on the Myntra App or Website.',
+    ],
+    agentGuidance: [
+      'Use the matching Task Raised / Delayed / Already Raised script and update clear notes in the Incident.',
+    ],
+    emailSubject: 'Ticket Status Update — Voice / Chat Script',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Task Follow-up]
+
+[Task Raised]:
+"Your concern has been escalated and a ticket ({{incidentId}}) has been raised. We will proactively follow up and provide an update on or before [Task TAT]. You can also track it in the Help Center on the Myntra App/Website."
+
+[Task Delayed]:
+"Thank you for your patience. The resolution is taking slightly longer than anticipated, but we are actively working on it—you can expect an update within the next 24 hours."
+
+[Task Already Raised]:
+"A ticket is already raised for your concern, and we are actively following up. Kindly allow until [Task TAT] for a detailed update."`,
+    source: 'sop-excel',
+    lobs: ['voice', 'chat'],
+  },
+  {
+    id: 'word-email-support-callback',
+    category: 'Escalation / Voice',
+    scenario: 'Email Support & Call Back (Chat)',
+    keywords: [
+      'email support',
+      'support@myntra.com',
+      'callback',
+      'call back',
+      'call now',
+      'chat support',
+    ],
+    mandatoryChecks: [
+      'For Email Support: Ask Cx to email support@myntra.com with issue description, Order ID, and product/price tag images (24h response TAT).',
+      'For Call Back on Chat: Inform Cx that chat support cannot initiate outbound calls; guide them to Profile -> Help Center -> Contact Us -> Call Now.',
+    ],
+    agentGuidance: [
+      'Issue Type (Email Support): Other > Follow up > Callback - Email.',
+    ],
+    emailSubject: 'Email Support / Callback — Voice / Chat Script',
+    emailTemplate: `[CHAT / VOICE SCRIPT — Email Support & Callback]
+
+[Email Support]:
+"Please send an email to support@myntra.com with a detailed description of the issue, your Order ID ({{orderId}}), and relevant product/price tag images. Our team will respond within 24 hours."
+
+[Call Back Request in Chat]:
+"We apologize for the inconvenience, but we are currently connected via chat support and cannot initiate an outbound phone call. To connect with voice support, please go to Profile -> Help Center -> select your issue -> Contact Us -> Call Now."`,
+    source: 'sop-excel',
+    lobs: ['voice', 'chat'],
   },
 ];

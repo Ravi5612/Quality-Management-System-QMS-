@@ -421,8 +421,14 @@ export class SopService {
       }),
     );
 
+    const checksBlock = matched.mandatoryChecks.length
+      ? `\n\nImportant Notes & Mandatory Checks:\n${matched.mandatoryChecks
+          .map((c) => `• ${c}`)
+          .join('\n')}`
+      : '';
+
     return {
-      reply: `TOP TCD: ${matched.scenario} (${matched.category})\n\nPlease select the exact customer scenario so I can show the SOP steps & script:`,
+      reply: `TOP TCD: ${matched.scenario} (${matched.category})${checksBlock}\n\nPlease select the exact customer scenario below so I can show the SOP steps & script:`,
       scenarioId: 'select_scenario',
       category: matched.category,
       scenario: matched.scenario,
@@ -476,15 +482,25 @@ export class SopService {
     extracted?: ExtractedCaseFields,
     query = '',
   ): ChatResponseDto {
+    const subDetail = dto.subScenario
+      ? matched.subScenarioDetails?.[dto.subScenario]
+      : undefined;
+    const scenarioTitle = dto.subScenario
+      ? `${matched.scenario} — ${dto.subScenario}`
+      : matched.scenario;
+
     return {
-      reply: `Matched SOP: ${matched.category} — ${matched.scenario}. Review the mandatory quality checks below and copy the ready-to-send email template.`,
+      reply: `Matched SOP: ${matched.category} — ${scenarioTitle}. Review the mandatory quality checks below and copy the ready-to-send script.`,
       scenarioId: matched.id,
       category: matched.category,
-      scenario: matched.scenario,
+      scenario: scenarioTitle,
       mandatoryChecks: matched.mandatoryChecks,
-      agentGuidance: matched.agentGuidance,
+      agentGuidance: subDetail?.agentGuidance ?? matched.agentGuidance,
       emailSubject: this.interpolate(matched.emailSubject, dto),
-      emailTemplate: this.interpolate(matched.emailTemplate, dto),
+      emailTemplate: this.interpolate(
+        subDetail?.emailTemplate ?? matched.emailTemplate,
+        dto,
+      ),
       imageSummary,
       extracted,
       usedAi,

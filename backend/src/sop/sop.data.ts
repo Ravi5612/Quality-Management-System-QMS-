@@ -5,6 +5,10 @@ export interface SopScenario {
   category: string;
   scenario: string;
   subScenarios?: string[];
+  subScenarioDetails?: Record<
+    string,
+    { agentGuidance: string[]; emailTemplate?: string }
+  >;
   keywords: string[];
   mandatoryChecks: string[];
   agentGuidance: string[];

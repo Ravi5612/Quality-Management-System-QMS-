@@ -2,1172 +2,1050 @@ import type { SopScenario } from './sop.data';
 
 export const SOP_EXCEL_SCENARIOS: SopScenario[] = [
   {
-    id: 'excel-roh-probed-more-info',
-    category: 'Return / Exchange',
-    scenario: 'ROH Cases - Probed for more information',
-    subScenarios: [
-      'Customer dispute that place the order and received the wrong product',
-      'Customer dispute that received the product but after use product was defective',
-      'Customer dispute that place the order on open box delivery but delivery agent share the images which is incorrect so confirm the images with the customer',
-    ],
-    keywords: [
-      'roh',
-      'probed for more information',
-      'open box delivery',
-      'obd',
-      'defective after use',
-      'dpwd',
-      'dpd',
-      'ppmp',
-      'non-ppmp',
-    ],
-    mandatoryChecks: [
-      'PPMP product: Request Complete product image + Image displaying brand name.',
-      'Non-PPMP product: Request Complete product images + Barcode image.',
-      'While requesting images, inform Cx resolution will be provided within 48 hours after receiving images.',
-      'Once images are received: Create return with Reason "Different product was delivered, DPWD,9" & Sub-reason "Different product was delivered, DPD,7" -> auto task generated -> share 24 hours TAT.',
-      'In Task notes, MANDATORILY add the Incident ID where Cx shared images.',
-    ],
-    agentGuidance: [
-      'Issue Type: Return/Exchange > Pickup/Exchange serviceability/policy > ROH Cases - Probed for more information.',
-      'Send communication requesting clear images via Help Text.',
-    ],
-    emailSubject: 'Image Verification Required — Order {{orderId}}',
-    emailTemplate: `[VOICE CALL / IN-APP SCRIPT]
-
-"I understand your concern regarding {{productName}}, {{customerName}}. To process this on priority, please share clear images of the complete product along with the [brand name tag (for PPMP) / barcode sticker (for Non-PPMP)] via the link/communication sent to your Myntra App. Once we receive the images, we will provide a resolution within 48 hours."`,
-    source: 'sop-excel',
-    lobs: ['voice'],
-  },
-  {
-    id: 'excel-wrong-product-received-voice',
-    category: 'Return / Exchange',
-    scenario: 'Wrong Product Received',
-    subScenarios: [
-      'Customer dispute that place the order and received the wrong product',
-      'Customer dispute that place the order and return on hold',
-      'Customer dispute that place the order and parent task was declined but customer reached after 7 days / within 7 days',
-    ],
-    keywords: [
-      'wrong product',
-      'wpr',
-      'return on hold',
-      'outside return window',
-      'within return window',
-      'address not eligible',
-    ],
-    mandatoryChecks: [
-      'ROH complaint accommodated ONLY if Cx contacts within R/E window or initiated R/E within window.',
-      'Communicate EXACT 24-hour TAT from moment complaint is raised (e.g., "20 Sep 3:16 PM").',
-      'Garbage item (polybags/papers/cotton/waste) = Full Missing Product SOP. Incorrect usable/torn item = WPR SOP.',
-      'Ongoing Tech Issue ("Address not eligible for pickup"): Check Response Sheet first to avoid duplicate entries before filling Form.',
-    ],
-    agentGuidance: [
-      'Within return window: Decline on-hold return (or ask Cx to cancel) -> guide Cx to create return selecting "Different product was delivered". Tag Return/Exchange > How do I return/exchange this item? > Incorrect Reason selected while Return creation (SA Level: Item).',
-      'Outside return window (Images NOT available): Probe images (barcode not mandatory for L1 while creating task). Tag ROH Cases - Probed for more information.',
-      'Outside return window (Images available): Tag Return/Exchange > Why is my return rejected/put on hold? > Wrong Product (SA Level: Return).',
-    ],
-    emailSubject: 'Wrong Product Received — Order {{orderId}}',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"I sincerely apologize that you received the wrong product instead of {{productName}}, {{customerName}}.
-• [If within return window]: Let me guide you to cancel the incorrect return and raise a fresh return under 'Different product was delivered' on the Myntra App.
-• [If auto-task raised]: I have raised your complaint ({{incidentId}}), and our team will share an update within exactly 24 hours by [Exact Date & Time]."`,
-    source: 'sop-excel',
-    lobs: ['voice'],
-  },
-  {
-    id: 'excel-guided-exchange-wpr-voice',
-    category: 'Return / Exchange',
-    scenario: 'Wrong Product',
-    subScenarios: [
-      'Customer dispute that place the order and received the wrong product',
-      'Customer dispute that place the order and return/exchange on hold',
-    ],
-    keywords: [
-      'guided exchange',
-      'exchange on hold',
-      'exchange wpr',
-      'no return coupon',
-      'exchange only',
-      'doorstep on hold',
-    ],
-    mandatoryChecks: [
-      'Mandatory "SMART Checks" for Ekart Logistics (Ekart, Ekart E2E, Flipkart logistics).',
-      'If Exchange is correctly on Hold & no approval yet: Do NOT create Disputing Delivery Attempt task.',
-      'Raise all exchange-related issues at the PARENT ITEM LEVEL.',
-      'If Exchange approved & before APD -> share APD; on/after APD -> follow Delayed Delivery SOP.',
-      'For Ray-Ban/Oakley Smart Glasses or Meta Glasses: refer AA_Ray-Ban Smart Glasses/Meta Glasses_Returns.',
-    ],
-    agentGuidance: [
-      'Scenario 1 (Exchange created, wrong reason, not on hold): Cancel current exchange -> guide Cx to create exchange selecting "Different product (Not what I ordered)" -> "Received a completely different product".',
-      'Scenario 2 (Doorstep on hold for WPR): Raise task & share exact TAT + due time. Tag Return/Exchange > Why is my Exchange rejected/put on hold? > Wrong Product Received (Task: Exchange > Non-returnable products > Wrong product received, SA Level: Item Parent Order).',
-      'Scenario 3/4 (Not created / Exchange period breached): Follow Guided Return WPR or probe JPG images (PPMP: Product+Brand; Non-PPMP: Product+Barcode) and create return DPWD,9 / DPD,7.',
-    ],
-    emailSubject: 'Exchange Wrong Product — Order {{orderId}}',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"I understand your exchange for {{productName}} is facing an issue, {{customerName}}.
-• [If Exchange not created / wrong reason]: Let's stay on the call and I will guide you step-by-step on the Myntra App: Profile -> Orders -> Exchange -> Different product (Not what I ordered) -> Received a completely different product.
-• [If On Hold at Doorstep]: I have raised a priority task ({{incidentId}}) and you will receive an update by [Exact Date & Time]."`,
-    source: 'sop-excel',
-    lobs: ['voice'],
-  },
-  {
-    id: 'excel-no-pickup-attempt-voice',
-    category: 'Pickup / Return',
-    scenario: 'No Pick Up Attempt',
-    subScenarios: [
-      'Customer dispute that place the order and delivery agent done the fake pickup attempt',
-      'Customer dispute that place the order and guided delivery agent to wait 2 to 3 min but marked fake attempt',
-      'Customer dispute that place the order and return the same but delivery agent done one ring call and disconnected',
-    ],
-    keywords: [
-      'no pickup',
-      'no pick up attempt',
-      'disputing pickup',
-      'fake pickup',
-      'one ring call',
-      'ndr',
-      'ofp',
-      '3pl otp',
-    ],
-    mandatoryChecks: [
-      'If Return is on hold (Pickup tracking ID not generated): Do NOT create disputing pickup task — follow auto-task/On-Hold SOP.',
-      'ML / FKL / Ekart pickups are NOT OTP-based. All 3PL pickups ARE OTP-based (inform Cx NOT to share OTP until SDA reaches doorstep).',
-      'Check if Task already exists on Return ID (Delayed or Disputing): Follow up on SAME Task, no duplicate Task.',
-      'Capture Old Return ID, creation date of old RID, and new RID in Task/INC notes.',
-      'Do NOT assure 24-hour reattempt — inform Cx we will TRY to reattempt within 24 hours and follow up until Task TAT.',
-    ],
-    agentGuidance: [
-      'Issue Type: Return/Exchange > I do not agree with your Pick up attempt > No Pick Up Attempt (Task: Pick-Up > Disputed pickup > Disputing pick up attempt, Queue: Outbound, SA Level: Return).',
-      'If Pickup Details show Refused / Not Reachable / Out of Delivery Area / Incorrect Number: educate Cx on NDR (call/SMS/email within 24 hours to confirm reattempt).',
-      'OFP <= 1 day: Before 8 PM wait till 8 PM; After 8 PM wait 24 hours.',
-    ],
-    emailSubject: 'Pickup Attempt Dispute — Order {{orderId}}',
-    emailTemplate: `[VOICE / CHAT SCRIPT — Fake Pickup Attempt]
-
-"As per our records, the pickup partner was out for pickup on [Date]. However, the attempt was marked as failed due to a reschedule request. May I kindly confirm whether the pickup attempt was successfully completed?
-
-Thank you for bringing this to our attention. A ticket ({{incidentId}}) has been raised for your concern, and we will proactively follow up and provide an update on or before [Task TAT]. Be assured that the next pickup attempt will be completed within the next 24 hours.
-
-You can track the status of your ticket via the Help Center on the Myntra App or Website.
-
-[For 3PL Pickups Only]: Please do not share any OTP with the pickup executive until they arrive at your doorstep."`,
-    source: 'sop-excel',
-    lobs: ['voice'],
-  },
-  {
-    id: 'excel-fake-delivery-attempt-voice',
-    category: 'Delivery',
-    scenario: 'Fake Delivery Attempt',
-    subScenarios: [
-      'Customer dispute that place the order and delivery agent done the fake attempt',
-      'Customer dispute that place the order and guided delivery agent to wait 2 to 3 min but marked fake attempt',
-      'Customer dispute that place the order and delivery agent done one ring call and disconnected',
-      'Delivery agent asked customer to pick up product from another location and denied doorstep delivery',
-    ],
-    keywords: [
-      'fake delivery',
-      'fake attempt',
-      'disputing delivery',
-      'one ring',
-      'fkl otp',
-      'cancellation otp',
-      'ndr',
-      'heavy load',
-      'doorstep refusal',
-    ],
-    mandatoryChecks: [
-      'For FKL orders: MANDATORILY inform Cx NOT to share any cancellation OTP with SDA if they do not want to cancel the order.',
-      'Check if Task already exists on Packet ID (Delayed or Disputing): Follow up or Re-open SAME Task — no duplicate Task.',
-      'If marked failed delivery due to heavy load: Still raise Disputing Delivery Attempt task.',
-      'If Exchange is on hold: Follow On-Hold SOP, do NOT raise disputing delivery task.',
-      'Inform Cx we will attempt again in the next 24 hours (NDR triggers within 24h for Refused/Not Reachable/Incorrect Number).',
-    ],
-    agentGuidance: [
-      'Issue Type: Delivery > I do not agree with the Delivery Attempt > Fake Delivery Attempt (Task: ML/3PL > Disputed delivery > Disputing delivery attempt, SA Level: Packet).',
-      'OFD <= 1 day (no update): Before 8 PM -> wait till EOD (9 PM); After 8 PM -> wait 24 hours.',
-      'If Cx wants to cancel at doorstep: FKL Cancellation OTP -> IVR/SMS/Email consent within 24h -> RTO within 24h -> Refund.',
-    ],
-    emailSubject: 'Delivery Attempt Dispute — Order {{orderId}}',
-    emailTemplate: `[VOICE / CHAT SCRIPT — Fake Delivery Attempt]
-
-"As per our records, the delivery partner was out for delivery on [Date]. However, the attempt was marked as failed due to a reschedule request. May I kindly confirm whether the delivery attempt was successfully completed?
-
-Thank you for bringing this to our attention. A ticket ({{incidentId}}) has been raised for your concern, and we will proactively follow up and provide an update on or before [Task TAT]. Rest assured, the next delivery attempt will be completed within 24 hours.
-
-You can track the status of your ticket through the Help Center on both the Myntra App and Website.
-
-[For Flipkart Logistics (FKL) Only]: Please do NOT share any cancellation OTP with the delivery executive unless they are at your doorstep and you want to cancel the order."`,
-    source: 'sop-excel',
-    lobs: ['voice'],
-  },
-  {
-    id: 'excel-time-taken-pickup-voice',
-    category: 'Pickup / Return',
-    scenario: 'Time taken for Pickup',
-    subScenarios: [
-      'Customer wants to confirm the pickup date',
-      'Customer wants to confirm pickup status (approved or not)',
-      'Customer says it is taking too much time for the pickup',
-    ],
-    keywords: [
-      'time taken for pickup',
-      'pickup date',
-      'when will pickup',
-      'pickup status',
-      '3 attempts',
-      'qc',
-    ],
-    mandatoryChecks: [
-      'ML/FKL/Ekart pickups are NOT OTP-based; all 3PL pickups ARE OTP-based (inform Cx not to share OTP until SDA reaches doorstep).',
-      'Overall 3 attempts are made to pick up the item.',
-      'QC + Refund TAT: Ekart/FKL Open Box = Instant (max 24h) | Ekart/FKL Closed Box = 8 Business Days | 3PL Open Box (Delhivery/ECom) = 48 Hours | 3PL Closed Box = 7 days pickup + 8 Business Days (ECom 7 BD) | Self-Ship = 3 Business Days.',
-    ],
-    agentGuidance: [
-      'Issue Type: Return/Exchange > Where is my pickup? > Time taken for Pickup (SA Level: Return).',
-      'If Pickup Done status not updated: Tag Refund > refund pending > Time taken for refund (24h for EK/FKL Open Box; 48h for 3PL/Closed Box).',
-    ],
-    emailSubject: 'Pickup Schedule — Order {{orderId}}',
-    emailTemplate: `[VOICE / CHAT SCRIPT — Pickup Status & QC/Refund TAT]
-
-[Out for Pickup]:
-"We are pleased to inform you that the pickup partner is currently en route to collect {{productName}}. Please be assured that the pickup will be completed by the end of the day today. Our logistics partner makes up to 3 attempts."
-
-[Pickup Done Status Not Updated — Ekart/FKL Open Box]:
-"As per our records, the pickup partner is still showing out for pickup today. Please wait 24 hours for the quality check status to update—your refund will be initiated promptly once updated."
-
-[Pickup Done Status Not Updated — 3PL & Closed Box]:
-"Please wait 48 hours for the quality check status to be updated. Once updated, the refund will be initiated (Closed Box QC + WH TAT: up to 8 Business Days; 3PL Open Box: within 48 hours)."
-
-[For 3PL Pickups]: "Please do not share any OTP until the pickup executive reaches your doorstep."`,
-    source: 'sop-excel',
-    lobs: ['voice'],
-  },
-  {
-    id: 'excel-pickup-delayed-voice',
-    category: 'Pickup / Return',
-    scenario: 'Pick Up Delayed',
-    subScenarios: [
-      'Customer placed return but delivery agent still did not come for pickup',
-      'Customer raised complaint for return pickup, did not get resolution, and called within timeline',
-    ],
-    keywords: [
-      'pickup delayed',
-      'pick up delayed',
-      'delayed more than 3 business days',
-      'pickup tat breached',
-      'elixir pickup',
-    ],
-    mandatoryChecks: [
-      'If Delayed Pickup Elixir flow is live for selected pincodes, follow Elixir SOP.',
-      'If Return is on hold, follow On-Hold SOP — do NOT create delayed-pickup task.',
-      'Check if Task already exists on Return ID (Delayed or Disputing): Follow up on SAME Task, no duplicate Task.',
-      'Mandatory OTP info for 3PL: Do not share OTP until SDA reaches doorstep.',
-    ],
-    agentGuidance: [
-      'Issue Type: Return/Exchange > Where is my pickup? > Pick Up Delayed (SA Level: Return).',
-      'Task Category: Pick-Up > Delayed > Delayed more than 3 Business days. Share Task TAT & tracking via Help Center/SMS link.',
-    ],
-    emailSubject: 'Delayed Pickup Update — Order {{orderId}}',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"I apologize for the delay in picking up {{productName}}, {{customerName}}. I have raised a priority delayed-pickup ticket ({{incidentId}}) for your return, and you will receive an update within [Task TAT]. You can also track it in the Help Center on the Myntra App."`,
-    source: 'sop-excel',
-    lobs: ['voice'],
-  },
-  {
-    id: 'excel-missing-component-voice',
-    category: 'Delivery',
-    scenario: 'Missing component',
-    subScenarios: [
-      'Customer placed the order but item is missing in the order',
-      'Customer placed the order and delivery agent delivered an empty box',
-    ],
-    keywords: [
-      'missing component',
-      'empty box',
-      'item missing',
-      'missing product',
-      'garbage',
-      'only shoelace',
-      'only charger',
-      'only belt',
-    ],
-    mandatoryChecks: [
-      'Garbage item (polybags, papers, cotton, waste) instead of product = Full Missing Product (Missing Component SOP) with clear Cx VOC.',
-      'Incorrect usable/damaged item (e.g., torn towel) = Wrong Product Received SOP.',
-      'Primary product missing & only accessory received (e.g., belt without dress, shoelace without shoes, charger without headphones) = Full Missing Product.',
-      'If Cx asks for SDA contact post-delivery: use system-controlled security script (never share SDA number).',
-    ],
-    agentGuidance: [
-      'Verify whether full/partial item is missing and raise Missing Component task with clear Cx VOC.',
-      'Advise Cx NOT to create a Return/Exchange request while investigation is in progress.',
-    ],
-    emailSubject: 'Missing Item Investigation — Order {{orderId}}',
-    emailTemplate: `[VOICE / CHAT SCRIPT — Missing Component (Partial / Full)]
-
-[Step 1 — Probing]:
-"I understand it is disappointing to receive an incomplete/empty package for {{productName}}, {{customerName}}, and I apologize for the unpleasant experience. [For Partial: Kindly confirm if the product is unused, unwashed with all price tags and stickers intact.] To investigate further, what was the condition of the package—was it tampered with (delivered in open condition or re-sealed with cello tape/adhesive)?"
-
-[Step 2 — Post Ticket Raised]:
-"Thank you for sharing the details. A priority ticket ({{incidentId}}) has been raised for the missing item, and we will investigate and provide an update by [Task TAT].
-
-Mandatory Note: Please do NOT create a return/exchange from your side while the ticket is under investigation (if already created, please cancel it). Need not worry about the return window expiring—if approved, we will create the return on your behalf."`,
-    source: 'sop-excel',
-    lobs: ['voice'],
-  },
-  {
-    id: 'excel-dispute-wpr-reinvestigation-voice',
-    category: 'Return / Exchange',
-    scenario: 'Dispute - Wrong Product received',
-    subScenarios: [
-      'Customer received wrong product, claim has been declined, and still disputing',
-      'Parent task was declined and customer reached within 7 days / after 7 days',
-    ],
-    keywords: [
-      'dispute wrong product',
-      'wpr reinvestigation',
-      're-investigation',
-      'parent task declined',
-      '7 days',
-      'hard decline',
-    ],
-    mandatoryChecks: [
-      'Reinvestigation requests are ONLY considered within 7 days of the parent task’s decline (after 7 days -> Hard Decline, update notes in primary task).',
-      'Mandatory Notes: Include the declined Parent Task ID in the notes or mandatory task field.',
-      'If return is active -> raise task on Return level. If return is declined -> create a new return with WPR reason and create dispute task by closing primary task.',
-    ],
-    agentGuidance: [
-      'Issue Type: Return/Exchange > Reinvestigation Request > Dispute - Wrong Product received (SA Level: Return).',
-      'Task: Dispute > Reinvestigation Request > Wrong Product received. Share Task TAT.',
-    ],
-    emailSubject: 'Re-investigation Request — Order {{orderId}}',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"I understand you are disputing the declined claim for {{productName}}, {{customerName}}. Since you reached out within 7 days, I have raised a reinvestigation task ({{incidentId}}) referencing your previous ticket, and our team will review and update you within [Task TAT]."`,
-    source: 'sop-excel',
-    lobs: ['voice'],
-  },
-  {
-    id: 'excel-change-address-phone-size-voice',
-    category: 'Order',
-    scenario: 'Change of address/mobile number/order size of the order post-placing the order',
-    keywords: [
-      'change address',
-      'change phone',
-      'mobile number',
-      'order size',
-      'modify order',
-      'ppmp',
-      'wip',
-      'packed',
-      'shipped',
-    ],
-    mandatoryChecks: [
-      'DO NOT change address from SA. Exchange order address change is NOT allowed.',
-      'For PPMP products: address/phone change CANNOT happen in any status (Tag Order > I want to modify my order > Order Not In WIP).',
-      'In WIP: guide Cx to use "Change Address" under Order Details on App; if unavailable, cancel & place fresh order.',
-      'In Packed/Shipped or Size/Color change: NOT possible — inform Cx to cancel and place a fresh order.',
-    ],
-    agentGuidance: [
-      'WIP / Size change: Issue Type Order > I want to modify my order (ph/addr etc) > Change requested (SA Level: Order, Status: Resolved).',
-      'Packed/Shipped / PPMP: Issue Type Order > I want to modify my order (ph/addr etc) > Order Not In WIP (SA Level: Order, Status: Resolved).',
-    ],
-    emailSubject: 'Order Modification Query — Order {{orderId}}',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"• [If WIP]: You can update the address/phone number directly under 'Order Details -> Change Address' on the Myntra App. If the option is unavailable, you may cancel and place a fresh order.
-• [If Packed/Shipped/PPMP/Size Change]: Once an order is packed/shipped (or for size/color changes), it cannot be modified. You can cancel the current order (or refuse at doorstep) and place a fresh order."`,
-    source: 'sop-excel',
-    lobs: ['voice'],
-  },
-  {
-    id: 'excel-delayed-delivery-ofd-8pm',
+    id: 'voice-chat-delayed-delivery',
     category: 'Delivery',
     scenario: 'Delayed Delivery',
     subScenarios: [
-      'Customer Dispute that place the order which is delayed',
-      'Customer dispute that place the order which is delayed and complaint already raised but customer not ready to wait till timeline',
-      'Customer dispute that multiple times share the delayed TAT over the call',
-      'Customer dispute that want the order on time due to going out of station',
+      'Without OFD (APD breached)',
+      'Order not OFD on APD day (Before/After 8 PM)',
+      'With OFD (APD breached)',
     ],
+    subScenarioDetails: {
+      'Without OFD (APD breached)': {
+        agentGuidance: [
+          '1. Task available? YES -> Follow Task Followup SOP.',
+          '2. Task available? NO -> Apologize for the delay, raise a relevant task, update Note(s), and share the task TAT.',
+          '3. [IMPORTANT GUIDELINE: use Agent Assist screen to Create Incident]',
+          '4. Tagging: Delivery###Where is my Order?###Delayed Delivery | SA Level: Packet ID.',
+          '5. Task (Logic Selector): ML###Delayed delivery###Promise date crossed Not Reached DC | ML###Delayed delivery###Promise date crossed Reached DC | 3PL###Delayed delivery###Promise Date crossed.',
+          '6. Article: AA_Delayed Delivery - [L1, L1.5, SM].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Without OFD (APD Breached)]
+
+"I sincerely apologize for the delay in delivering {{productName}} ({{orderId}}), {{customerName}}. I have raised/updated a priority Delayed Delivery ticket ({{incidentId}}) on your Packet ID, and our team will provide an update within [Task TAT]."`,
+      },
+      'Order not OFD on APD day (Before/After 8 PM)': {
+        agentGuidance: [
+          '1. Before 8:00 PM (on APD day): Inform the customer to wait till EOD. If Cx asks what EOD means -> clarify that delivery will happen by 9:00 PM.',
+          '2. After 8:00 PM (on APD day): If order status = OFD -> inform Cx to wait for 24 hours. If order status != OFD (Non-OFD) -> inform Cx to wait for 72 hours.',
+          '3. Post-APD Breach (after APD has passed): Follow BAU SOP of raising a Delayed Delivery task by referring to the AA article.',
+          '4. Tagging (SMART Assist): Delivery###Where is my Order?###Customer Awareness | Anxiety | Level: Packet | Queue: Outbound | Status: <DO NOT CHANGE>.',
+          '5. Article: AA_Delayed Delivery - [L1, L1.5, SM].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Order Not OFD on APD Day]
+
+[Before 8:00 PM on APD Day]:
+"Your order {{productName}} ({{orderId}}) is scheduled for delivery today, {{customerName}}. Please wait until End of Day (by 9:00 PM) for the delivery."
+
+[After 8:00 PM on APD Day]:
+- If OFD: "Your shipment is Out for Delivery; kindly allow up to 24 hours for the delivery to be completed."
+- If Non-OFD: "Kindly allow up to 72 hours for your order delivery update."`,
+      },
+      'With OFD (APD breached)': {
+        agentGuidance: [
+          '1. Task available? YES -> Follow Task Followup SOP.',
+          '2. Task available? NO -> Apologize for the delay, raise a task, update Note(s), share the task TAT, AND inform Cx to wait until EOD as the shipment is OFD.',
+          '3. [IMPORTANT GUIDELINE: use Agent Assist screen to Create Incident]',
+          '4. Tagging: Delivery###Where is my Order?###Delayed Delivery | SA Level: Packet ID.',
+          '5. Task (Logic Selector): ML###Delayed delivery###Promise date crossed Not Reached DC | ML###Delayed delivery###Promise date crossed Reached DC | 3PL###Delayed delivery###Promise Date crossed.',
+          '6. Article: AA_Delayed Delivery - [L1, L1.5, SM].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — With OFD (APD Breached)]
+
+"I sincerely apologize for the delay in delivering {{productName}} ({{orderId}}), {{customerName}}. Since your shipment is Out for Delivery today, please wait until End of Day. Meanwhile, I have also raised/updated a priority Delayed Delivery ticket ({{incidentId}}) and you will get an update within [Task TAT]."`,
+      },
+    },
     keywords: [
       'delayed delivery',
-      '8 pm',
+      'delay delivery',
+      'apd',
+      'not ofd',
+      'with ofd',
+      'without ofd',
       'eod',
       '9 pm',
-      'apd',
-      'elixir',
-      'bff',
-      'gift order',
-      'without ofd',
-      'with ofd',
+      '24 hours',
       '72 hours',
+      'elixir',
+      'not reached dc',
+      'reached dc',
+      'packet id',
     ],
     mandatoryChecks: [
-      'Check if an Elixir ticket is created for selected pincodes; if yes, follow Elixir SOP.',
-      'If Exchange is on hold, do NOT raise a Delayed Delivery task — follow respective On-Hold SOP.',
-      'If Task already exists on Packet ID (Delayed or Disputing): follow up on the SAME Task (or Re-open if closed) and add new VOC. Do NOT create duplicate Task.',
-      'Order not OFD on APD day: Before 8:00 PM -> ask Cx to wait till EOD (9:00 PM). After 8:00 PM -> if OFD wait 24 hours; if Non-OFD wait 72 hours.',
-      'BFF Gift Orders: Do NOT promise priority/expedited delivery; follow BAU SOP and fill mandatory Gift Order - Delayed Delivery Form.',
+      'Elixir Flow: If an Elixir ticket is created for selected pincodes, follow the Elixir SOP.',
+      'Exchange Order: If Exchange is on hold (correctly or incorrectly), follow On-Hold SOP — do NOT raise Delayed Delivery task. Raise Delayed Delivery task only if Exchange is approved and promised date is crossed.',
+      'Existing Task Check (Packet ID): If a Delayed/Disputing Delivery task already exists, follow up on the SAME task (or Re-open if closed) and add new VOC in Task & Incident Notes — NO duplicate task.',
+      'Ekart WhatsApp 2-way OFD: If Cx clicks NO (not available), Cx can reschedule delivery/pickup.',
+      'ChatBOT/IVR Unmapped Incident (no Task): (a) Force Close incorrect Incident in UNRESOLVED, (b) Change status to RESOLVED, (c) Manually create a new mapped Incident with Task.',
     ],
     agentGuidance: [
-      'Issue Type (Post-APD): Delivery > Where is my Order? > Delayed Delivery (SA Level: Packet ID).',
-      'Issue Type (Pre-APD Anxiety): Delivery > Where is my Order? > Customer Awareness | Anxiety (Queue: Outbound).',
-      'Task Selector: ML > Delayed delivery > Promise date crossed Not Reached DC / Reached DC, or 3PL > Delayed delivery > Promise Date crossed.',
-      'If ChatBOT/IVR created an incomplete UNRESOLVED Incident without Task: Force Close as UNRESOLVED -> mark RESOLVED -> manually create correct Incident with Task.',
+      'Scenario 1 — Without OFD (APD breached): Check Task -> YES: Task Followup SOP; NO: Apologize, raise Task, update notes, share Task TAT. Issue Type: Delivery > Where is my Order? > Delayed Delivery | Task: ML (Promise date crossed Not Reached DC / Reached DC) or 3PL (Promise Date crossed) | SA Level: Packet ID.',
+      'Scenario 2 — Order not OFD on APD day: Before 8 PM -> wait till EOD (9 PM); After 8 PM -> OFD wait 24h, Non-OFD wait 72h; Post-APD breach -> BAU Delayed Delivery task. Tag (SMART Assist): Delivery > Where is my Order? > Customer Awareness | Anxiety (Level: Packet, Queue: Outbound, Status: Do Not Change).',
+      'Scenario 3 — With OFD (APD breached): Check Task -> YES: Task Followup SOP; NO: Apologize, raise Task, update notes, share Task TAT + inform Cx to wait till EOD as shipment is OFD. Issue Type: Delivery > Where is my Order? > Delayed Delivery (SA Level: Packet ID).',
     ],
-    emailSubject: 'Delayed Delivery — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
+    emailSubject: 'Delayed Delivery — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Delayed Delivery]
 
-"I sincerely apologize for the delay in delivering your {{productName}} ({{orderId}}), {{customerName}}. I completely understand how important timely delivery is for you.
+[Order Not OFD on APD Day — Before 8:00 PM]:
+"I understand your concern regarding {{productName}} ({{orderId}}), {{customerName}}. Your order is scheduled for delivery today—please wait until End of Day (by 9:00 PM) for the delivery."
 
-As per the current order status, I request you to please wait until [9:00 PM today (EOD) / 24 hours if OFD / 72 hours if Non-OFD / Task TAT Date] for the delivery update. Once your order is out for delivery, you will also receive a WhatsApp message to confirm your availability.
+[On APD Day — After 8:00 PM]:
+- If OFD: "Your shipment is Out for Delivery; kindly allow up to 24 hours for the delivery to be completed."
+- If Non-OFD: "Kindly allow up to 72 hours for your order delivery update."
 
-I have logged/updated your concern under {{incidentId}} so our logistics team prioritizes this."`,
+[Post-APD Breach — Without OFD / With OFD]:
+"I sincerely apologize for the delay in delivering {{productName}}. I have raised/updated a priority Delayed Delivery ticket ({{incidentId}}) on your Packet ID, and you will receive an update within [Task TAT]. [If OFD: Since the shipment is Out for Delivery, please also wait until End of Day.]"`,
     source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
+    lobs: ['voice', 'chat'],
   },
   {
-    id: 'excel-coupon-awareness-qr-bag-of-joy',
-    category: 'Coupon / Offers',
+    id: 'voice-chat-customer-awareness-anxiety',
+    category: 'Delivery',
     scenario: 'Customer Awareness | Anxiety',
     subScenarios: [
-      'Customer wants to confirm the APD date',
-      'Customer wants to confirm when the order will show Out for Delivery in the App',
-      'Customer wants to confirm the current location of the product',
-      'Customer says APD is today but order is still not Out for Delivery',
+      'Order not OFD on APD day',
+      'Customer wants to collect order from DC/WH',
+      'Order in RTS (Ready To Ship) status',
+      'Order in Processing / RFR status',
+      'Order in Shipped Status (OFD & Failed Delivery - Customer Attribute)',
     ],
+    subScenarioDetails: {
+      'Order not OFD on APD day': {
+        agentGuidance: [
+          '1. Before 8:00 PM (on APD day): Inform Cx to wait till EOD (clarify delivery by 9:00 PM if asked).',
+          '2. After 8:00 PM (on APD day): If status = OFD -> inform Cx to wait 24 hours; If status != OFD (Non-OFD) -> inform Cx to wait 72 hours.',
+          '3. Post-APD Breach (after promised date passed): Follow BAU SOP of raising a Delayed Delivery task (refer AA article).',
+          '4. Tagging: Delivery###Where is my Order?###Customer Awareness | Anxiety.',
+          '5. Article: AA_Customer Awareness & Anxiety - Global (All LOBs).',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Order Not OFD on APD Day]
+
+[Before 8:00 PM]:
+"Your order {{productName}} ({{orderId}}) is scheduled for delivery today, {{customerName}}. Kindly wait until End of Day (by 9:00 PM) for the delivery."
+
+[After 8:00 PM]:
+- If OFD: "Your shipment is Out for Delivery; please allow up to 24 hours for delivery."
+- If Non-OFD: "Kindly allow up to 72 hours for your order delivery update."`,
+      },
+      'Customer wants to collect order from DC/WH': {
+        agentGuidance: [
+          'Inform Cx that as per Myntra policy, we deliver products to the doorstep only.',
+          'Politely decline the DC/WH pickup request and assure Cx we try to deliver on or before the delivery date.',
+          'Tagging: Delivery###Where is my Order?###Customer Awareness | Anxiety.',
+          'Article: AA_Customer Awareness & Anxiety - Global (All LOBs).',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Collect from DC / WH]
+
+"As per our policy, {{customerName}}, we only deliver products to your doorstep and do not offer direct collection from the Delivery Center or Warehouse. Please be assured we are working to deliver {{productName}} ({{orderId}}) on or before the promised delivery date."`,
+      },
+      'Order in RTS (Ready To Ship) status': {
+        agentGuidance: [
+          'Process: If Item ID / Order ID is in RTS status, it takes a maximum of 48 hours to get processed or cancelled.',
+          'Communication: Request customer to wait for 48 hours.',
+          'Post 48 hours (if still in RTS): L1 must fill the form; L2 will raise the Genie OMSoncall ticket through MyApps.',
+          'Tagging (Agent Assist): Delivery###Where is my Order?###Customer Awareness | Anxiety.',
+          'Article: AA_Customer Awareness & Anxiety - Global (All LOBs).',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Order in RTS Status]
+
+"Your order {{productName}} ({{orderId}}) is currently in Ready To Ship (RTS) status, {{customerName}}. This takes a maximum of 48 hours to be processed or cancelled—kindly wait for 48 hours for the status update."`,
+      },
+      'Order in Processing / RFR status': {
+        agentGuidance: [
+          'Process: If order is queued and in Processing / RFR status, it takes a maximum of 5 days to get processed or cancelled.',
+          'Scenario 1 (Cx ready to wait): Request Cx to wait for 5 days. If still in Processing/RFR after 5 days: L1 fills the form (check response sheet first to avoid duplicates) -> Inhouse L2 raises Genie ticket via MyApps and shares 48 hours TAT.',
+          'Scenario 2 (Cx does NOT want to wait & wants to cancel): Follow the Order Cancellation SOP.',
+          'Tagging: Delivery###Where is my Order?###Customer Awareness | Anxiety.',
+          'Article: AA_Customer Awareness & Anxiety - Global (All LOBs).',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Order in Processing / RFR Status]
+
+"Your order {{productName}} ({{orderId}}) is currently in Processing/RFR status, {{customerName}}. It takes up to 5 days to get processed or cancelled—kindly allow 5 days. [If Cx does not wish to wait, proceed with Order Cancellation SOP.]"`,
+      },
+      'Order in Shipped Status (OFD & Failed Delivery - Customer Attribute)': {
+        agentGuidance: [
+          'Scenario: Order is OFD + Failed Delivery updated due to customer attribute (e.g., rescheduled for XYZ reason).',
+          'Action: Request the customer to wait for the next delivery attempt to happen.',
+          'Tagging: Delivery###Where is my Order?###Customer Awareness | Anxiety | SA Level: Packet.',
+          'Article: AA_Customer Awareness & Anxiety - Global (All LOBs).',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — OFD Failed Delivery (Customer Rescheduled)]
+
+"Your order {{productName}} ({{orderId}}) was Out for Delivery and marked for a reschedule, {{customerName}}. Please wait for the next delivery attempt."`,
+      },
+    },
     keywords: [
-      'coupon',
-      'bag of joy',
-      'qr code',
-      'myntboj',
-      'signup coupon',
-      'alliance coupon',
-      'birthday coupon',
-      'emp20',
-      'coupon aggregation',
-      'surprise code',
+      'customer awareness',
+      'anxiety',
+      'dc',
+      'wh',
+      'collect from dc',
+      'rts',
+      'ready to ship',
+      'processing',
+      'rfr',
+      '5 days',
+      '48 hours',
+      'failed delivery',
+      'customer attribute',
     ],
     mandatoryChecks: [
-      'Sign-up coupon is valid ONLY on the first order of that account (generic, not account-specific).',
-      'QR Code / Bag of Joy (MYNTBOJ) Surprise Code is given ONLY ONCE per account/UIDX. If already claimed in past, educate on account restriction.',
-      'Corporate coupons (e.g., EMP20) work ONLY if user logs in with their corporate ID (@myntra.com).',
-      'Birthday Coupon is sent 1 week in advance and expires in 1 week.',
+      'Escalation Policy (if Cx is NOT happy with timelines & escalates):',
+      'For L1: Do a WARM_TRANSFER of the call to L1.5.',
+      'For L1.5: Arrange an ED-Callback.',
+      'For Social Media: Arrange an ED-Callback.',
+      'Check response sheet before filling RTS/Processing form to avoid duplicate entries.',
     ],
     agentGuidance: [
-      'Issue Type: Coupon > How do I use my Coupon? > Customer Awareness (SA Level: Order/Non-Order).',
-      'For Coupon Aggregation: explain Cx can uncheck auto-applied best coupon and select their desired coupon.',
-      'If QR scan fails & never claimed before: ask Cx to scan on a flat unwrinkled surface with latest App, or share link https://www.myntra.com/growth/qrclaim/bagofjoy.',
+      'Order not OFD on APD day: Before 8 PM -> EOD (9 PM); After 8 PM -> OFD 24h / Non-OFD 72h; Post-APD -> Delayed Delivery task.',
+      'Collect from DC/WH: Politely decline (doorstep delivery only).',
+      'RTS status: Wait max 48 hours; post 48h L1 fills form -> L2 raises Genie OMSoncall ticket.',
+      'Processing / RFR status: Wait max 5 days; post 5d L1 fills form -> L2 raises Genie ticket (48h TAT), or follow Order Cancellation SOP if Cx wants to cancel.',
+      'Shipped (OFD + Failed Delivery due to Cx attribute): Wait for next delivery attempt (Level: Packet).',
     ],
-    emailSubject: 'Coupon / Awareness — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
+    emailSubject: 'Order Status Update — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Customer Awareness | Anxiety]
 
-"Sure {{customerName}}, I'll clarify the coupon policy for you:
-• Coupon Aggregation: At checkout, you can uncheck the auto-applied coupon and manually select another eligible coupon.
-• Bag of Joy / QR Code (MYNTBOJ): This surprise coupon can be claimed only once per account. If you haven't claimed it before, please scan the QR code on a flat surface using the latest Myntra App or open myntra.com/growth/qrclaim/bagofjoy.
-• Sign-up coupons apply only on the first order of a new account, and corporate coupons like EMP20 require logging in with your corporate email ID."`,
+"Please select the exact sub-scenario above (Not OFD on APD day / Collect from DC-WH / RTS 48h / Processing-RFR 5 days / OFD Failed Delivery) for the exact customer script."`,
     source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
+    lobs: ['voice', 'chat'],
   },
   {
-    id: 'excel-otp-authentication-unable-to-verify',
+    id: 'voice-chat-otp-authentication',
     category: 'Account / Security',
-    scenario: 'Unable to verify',
+    scenario: 'OTP Authentication',
     subScenarios: [
-      'Cx does not have the phone number handy & unable to share OTP',
-      'Cx states registered mobile number does NOT have incoming service active',
-      'Cx is calling from a Dual-Sim phone and OTP is being sent to the 2nd SIM',
-      'Cx still disagrees to share OTP',
+      '1. Non-registered number seeking Myntra account details',
+      '2. Registered number (Account A) seeking details of Account B',
+      '3. Chat from Account A seeking details of Account B',
+      '4. Registered number/account where SA auto-session failed (glitch)',
     ],
+    subScenarioDetails: {
+      '1. Non-registered number seeking Myntra account details': {
+        agentGuidance: [
+          'A. Cx shares OTP: Verify SA session and assist per VOC (Tagging based on VOC & Issue).',
+          'B. Cx refuses OTP / C. Phone not handy / E. Incoming inactive / F. Dual-Sim 2nd Sim: Explain OTP is mandatory for account security; cannot access account without OTP. Tagging: Account###OTP SA Authentication Failure###Unable to verify (Agent Assist, SA Level: Non-Registered / Non-Order, add clear notes).',
+          'D. Regd. number not in-service: Create Task & share Task TAT (team will handle phone number change). Tagging: Account###Unable to login###Login issues | Task: Account###Login issues###Account does not exist/authentication failed (SA Level: Non-Registered).',
+          'G. In network zone, OTP not received: Resend after 30s (up to 3 instances). If still not received on 3rd instance -> educate to recharge/call from regd. number + Create Task Account###Unable to login###Login issues & share TAT.',
+          'Article: OTP Authentication at L1-Inbound/Call, HighCare inbound.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — OTP Authentication (Non-Registered Number)]
+
+"To protect your account security, an OTP has been triggered to your registered mobile number ending in [Last 4 Digits]. This OTP is used solely to verify account ownership. Could you please share the OTP so I can assist you?"
+
+[If OTP Not Shared / Unavailable]:
+"Since OTP authentication is mandatory to access your account details, I won't be able to view the account without it. Please reach out from your registered mobile number or once you have the phone handy."`,
+      },
+      '2. Registered number (Account A) seeking details of Account B': {
+        agentGuidance: [
+          'SA auto-opens Account A; search Account B via Order/Packet/Return ID or regd. number -> OTP triggers to Account B.',
+          'A. Cx shares OTP: Verify SA session and assist per VOC.',
+          'B/C/E/F. OTP refused / not handy / incoming inactive / Dual-Sim: Swap session on SA back to primary Account A; Tag Account###OTP SA Authentication Failure###Unable to verify (SA Level: Non-Order of Account A).',
+          'D. Regd. number not in-service / G. 3rd instance OTP failed: Create Task Account###Unable to login###Login issues (Task: Account does not exist/authentication failed) & share TAT.',
+          'Article: OTP Authentication at L1-Inbound/Call, HighCare inbound.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — OTP Authentication (Account A -> Account B)]
+
+"Since you are inquiring about a different Myntra account, an OTP has been sent to the registered mobile number ending in [Last 4 Digits] for that account. Please share the OTP so I can verify ownership and assist you."`,
+      },
+      '3. Chat from Account A seeking details of Account B': {
+        agentGuidance: [
+          'SA does NOT auto-open Account B session; trigger OTP to Account B registered number.',
+          'B/C/E. OTP refused / not handy / incoming inactive: Swap session back to Account A; Tag Account###OTP SA Authentication Failure###Unable to verify (SA Level: Non-Order of Account A).',
+          'D. Regd. number not in-service / F. 3rd instance OTP failed: Create Task Account###Unable to login###Login issues & share Task TAT.',
+          'Article: OTP Authentication at L1-Inbound/Call, HighCare inbound.',
+        ],
+        emailTemplate: `[CHAT / VOICE SCRIPT — Chat Account A -> Account B]
+
+"As you are asking about another Myntra account, please share the OTP sent to that account's registered number ending in [Last 4 Digits], or chat with us directly from that registered account."`,
+      },
+      '4. Registered number/account where SA auto-session failed (glitch)': {
+        agentGuidance: [
+          'A. Cx shares OTP: Verify SA session and assist per VOC.',
+          'B. Cx refuses OTP: Tag Account###OTP SA Authentication Failure###Unable to verify (SA Level: Non-Registered).',
+          'C. Number not in-service: Create Task Account###Unable to login###Login issues & share TAT.',
+          'D. Network zone, 3rd instance OTP failed: If NOT irate/urgent -> ask Cx to retry after 30 mins–1 hour AND create Task. If IRATE/URGENT/Escalated -> do NOT ask to retry later; directly create Task & share TAT.',
+          'Article: OTP Authentication at L1-Inbound/Call, HighCare inbound.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — SA Session Glitch OTP]
+
+"Due to a brief system glitch, I need to verify your session with an OTP sent to your registered number ending in [Last 4 Digits]. Could you please share it?"`,
+      },
+    },
     keywords: [
       'otp authentication',
       'unable to verify',
-      'dual sim',
-      'incoming not active',
-      'not receiving otp',
-      'resend otp',
+      'otp',
       'non-registered',
-      'different number',
-      'sa auth',
+      'account a',
+      'account b',
+      'dual sim',
+      'incoming inactive',
+      'not in service',
+      'login issues',
+      'sa session',
     ],
     mandatoryChecks: [
-      'Share the last 4 digits of the registered mobile number visible on SA to ease the conversation.',
-      'Without OTP validation (for Scenario 1–3), do NOT access or share account details.',
-      'If Cx is in network zone & still not receiving OTP: wait 30 seconds before resending (up to 3 instances).',
-      'If registered phone number is NOT in-service anymore: Create Task under Account > Unable to login > Login issues (Task: Account does not exist/authentication failed) and share Task TAT.',
+      'Scope: OTP feature on SA is enabled only for L1-Inbound/Call & HighCare IB (L1-Chat, Email, L1.5 refer to AA_Email/Chat initiated from an unregistered ID || Calls from Unregistered/Different numbers).',
+      'Steps: Probe Order/Packet/Return ID or regd. number -> Search profile -> Inform Cx of last 4 digits of regd. number -> Assure OTP is only to verify account ownership.',
+      'Network Zone Resend: Wait 30 seconds between resends (up to 3 instances). Do NOT ask Cx to move to better network if already confirmed.',
+      'Mandatory Validation: Without OTP validation, do NOT access or share account details.',
     ],
     agentGuidance: [
-      'Cx refuses OTP or phone not handy / no incoming / 2nd SIM issue: Tag Account > OTP SA Authentication Failure > Unable to verify (SA Level: Non-Registered / Non-Order).',
-      'Educate Cx that OTP is strictly for verifying account ownership and protecting confidential data.',
-      'If incoming is inactive or dual-SIM issue: request Cx to recharge the registered number and call from the registered mobile number.',
+      '1. Non-registered number / 2. Account A->B / 3. Chat A->B / 4. SA glitch: Select the exact sub-scenario above for A–G handling.',
+      'Tagging: Account###OTP SA Authentication Failure###Unable to verify (or Account###Unable to login###Login issues with Task if number not in-service / 3rd resend failed).',
+      'Article: OTP Authentication at L1-Inbound/Call, HighCare inbound.',
     ],
-    emailSubject: 'OTP Authentication — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
+    emailSubject: 'Account Verification (OTP) — Myntra Support',
+    emailTemplate: `[VOICE / CHAT SCRIPT — OTP Authentication]
 
-"{{customerName}}, for the security of your account and confidential order details, OTP verification is mandatory when calling from a different or unregistered mobile number. Your registered number ends with [last 4 digits].
-
-[If phone not handy / Dual-SIM / incoming inactive]: Since we cannot complete OTP verification right now, I won't be able to access or share account details on this call. Please recharge/keep your registered number handy and call us back from your registered mobile number.
-
-[If registered number is permanently out of service]: I am raising a support ticket for you so our team can verify and assist you end-to-end within [Task TAT]."`,
-    source: 'sop-excel',
-    lobs: ['voice', 'chat', 'email'],
-  },
-  {
-    id: 'excel-call-transfer-unhappy-resolution',
-    category: 'Escalation / Voice',
-    scenario: 'Unhappy with resolution',
-    subScenarios: [
-      'Customer threatens to go on Social Media / consumer forum / CEO / legal (FIR/Court/Police)',
-      'Customer states CS agent contacted unofficially OR abused customer (VOICE)',
-      'Customer demands/wants to talk to a senior / supervisor (L1 - L1.5)',
-    ],
-    keywords: [
-      'call transfer',
-      'supervisor',
-      'senior',
-      'manager',
-      'unhappy with resolution',
-      'de-escalate',
-      'social media',
-      'consumer forum',
-      'legal',
-      'fir',
-      'police',
-      'ceo',
-      'l1.5',
-      'escalation desk',
-    ],
-    mandatoryChecks: [
-      'ED Escalations & Callback Policy (13th Oct’26): Do NOT promise callbacks when transferring to Escalation Desk — inform Cx they will receive an update.',
-      'Proactive Callback Requests: Only if Cx explicitly requests a callback during interaction, acknowledge and assure a callback.',
-      'L1 De-escalation Protocol: Attempt maximum 2 de-escalations (1 if irate). Never say "supervisor/L1.5 will give the same info".',
-      'When L1 transfers call to L1.5: Tag under Other > I need to talk to a supervisor > Unhappy with resolution and MANDATORILY change queue status from Pending to Resolved.',
-    ],
-    agentGuidance: [
-      'Mandatory Escalation Scenarios: (1) Threatens Social Media/Consumer Forum/CEO/Legal/Police/FIR, (2) Alleges CS agent contacted unofficially or abused (VOICE only), (3) Insists on speaking to Supervisor/L1.5.',
-      '3 De-escalation Mandatory Scenarios: Pending issue within TAT, Pending issue TAT breached, or ROH claim declined post re-investigation.',
-    ],
-    emailSubject: 'Escalation Update — Myntra Customer Support ({{incidentId}})',
-    emailTemplate: `[VOICE CALL / TRANSFER SCRIPT]
-
-De-escalation Script:
-"I completely understand your frustration, {{customerName}}, and I sincerely apologize for the inconvenience you have faced. Let me review your concern ({{incidentId}}) right away and see how we can resolve this for you at the earliest."
-
-Transfer / Escalation Script (No Callback Promise for ED):
-"I understand you would like this reviewed by a senior specialist. I am transferring your concern to our specialist team right now—please be assured you will receive an update on this."
-
-[If Cx explicitly requested a callback]:
-"I have noted your callback request, and our team will connect with you shortly regarding this."`,
+"To verify your account ownership, an OTP has been sent to your registered mobile number ending in [Last 4 Digits]. Kindly share the OTP so I can assist you."`,
     source: 'sop-excel',
     lobs: ['voice', 'chat'],
   },
   {
-    id: 'excel-call-drop-redial-feature',
-    category: 'Voice / Redial',
-    scenario: 'Call Drop',
-    subScenarios: [
-      'Customer disconnected the call between conversation',
-      'Customer did not respond over the call',
-      'Customer called customer care and accidentally disconnected the call',
-    ],
-    keywords: [
-      'call drop',
-      'redial',
-      'disconnected',
-      'cdwt',
-      'ubona',
-      'call disconnected while talking',
-      'call back',
-      'profanity',
-      'rtm',
-    ],
-    mandatoryChecks: [
-      'NEVER dispose a dropped call on SA without attempting 1 Redial (select "Call Disconnected while Talking" in Ubona), UNLESS Cx is irate & refused callback OR RTM disconnected due to profanity.',
-      'Redial attempt is strictly limited to ONE (1) attempt only.',
-      'If major actions/Task were already completed before drop, you MUST still redial to share the TAT/Resolution and update REDIAL Attempt Notes in the same Incident.',
-      'If call drops during closing statement or iSAT message after all VOC actions are done, redial is NOT required.',
-      'L1 Inbound has 15 seconds to take action as per SOP.',
-    ],
-    agentGuidance: [
-      'Scenario 1 (Drops before understanding issue) / Scenario 2 (Drops after understanding): Select CDWT in Ubona.',
-      'If Cx answers: address VOC and tag SA per VOC. Update REDIAL Attempt Notes.',
-      'If unanswered/disconnected again: dispose as Other > Incomplete Call/Email > Call Drop (only use call-drop if something is pending from Cx side).',
-    ],
-    emailSubject: 'Call Drop Redial Script (English & Hindi)',
-    emailTemplate: `[ENGLISH RESUMPTION SCRIPT]
-"Hello, this is {{agentName}} calling back from Myntra Customer Support. It seems we were disconnected just now due to a technical/network issue. I've called you back to resume our conversation regarding {{productName}}. Thank you for picking up!"
-
-[HINDI RESUMPTION SCRIPT]
-"Hello, main {{agentName}} baat kar raha/rahi hoon Myntra Customer Support se. Maafi chahta/chahti hoon, shayad network issue ki wajah se hamari call kat gayi thi. Maine aapko waapis call kiya hai taaki hum {{productName}} par apni baat poori kar sakein."`,
-    source: 'sop-excel',
-    lobs: ['voice'],
-  },
-  {
-    id: 'excel-return-exchange-created',
-    category: 'Return / Exchange',
-    scenario: 'Return/Exchange Created',
-    keywords: [
-      'return exchange created',
-      'self serve',
-      'open ended exchange',
-      '11:59 pm',
-      'outbound',
-    ],
-    mandatoryChecks: [
-      'CC CANNOT create an Open-Ended Exchange; Cx can create return/exchange until 11:59 PM on the last day of window.',
-      'If Cx agrees to self-serve: guide Cx to create return/exchange from Myntra App -> Profile -> Orders.',
-      'If CC creates Return/Exchange on Cx behalf: Tag Queue Outbound, Status Pending, and share Pickup/Refund or Delivery TAT.',
-    ],
-    agentGuidance: [
-      'If Cx agrees to self-serve: Tag Return/Exchange > How do I return/exchange this item? > Return/Exchange Created (Inbound, Resolved).',
-      'If CC creates Return/Exchange on Cx behalf: Tag Queue Outbound, Status Pending, share Pickup/Refund or Delivery TAT.',
-    ],
-    emailSubject: 'Return/Exchange Created — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"{{customerName}}, regarding your {{productName}} ({{orderId}}):
-
-[If Eligible — Self-Serve]: You can create the return or exchange directly from the Myntra App -> Profile -> Orders -> Select Item -> Return/Exchange before 11:59 PM on the last day of your return window."`,
-    source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
-  },
-  {
-    id: 'excel-return-exchange-serviceability-policy',
-    category: 'Return / Exchange',
-    scenario: 'Return/Exchange serviceability/policy',
-    keywords: [
-      'serviceability',
-      'alteration',
-      'cloudtailor',
-      'one8',
-      'non-returnable',
-      'non-exchangeable',
-      '14 days',
-    ],
-    mandatoryChecks: [
-      'One8 Brand Exception: Items can ONLY be returned; exchange cannot be accommodated under any circumstances.',
-      'Alteration (CloudTailor): Check Issue Log for Order > Alteration > Query. If blocked by alteration team, inform Cx and route to WhatsApp Alteration channel.',
-      'For ROH/EOH on Non-Returnable/Non-Exchangeable items: complaint accepted ONLY within 14 days from delivery.',
-      'If Exchange-Only item has required size out of stock (non-ROH): accommodate Return request as exception.',
-    ],
-    agentGuidance: [
-      'Non-Ret & Non-Ex: Tag Return/Exchange > Pickup/Exchange serviceability/policy > Return/Exchange serviceability/policy (Status: Resolved, Level: Item).',
-    ],
-    emailSubject: 'Return/Exchange Serviceability & Policy — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"{{customerName}}, regarding your {{productName}} ({{orderId}}):
-
-[If Non-Returnable / Non-Exchangeable]: As mentioned on the Product Display Page, this item falls under the non-returnable/non-exchangeable category, so we won't be able to process a return or exchange.
-
-[If Exchange-Only & Size Out of Stock]: Since your required size is currently out of stock, I can accommodate a return request for you as an exception."`,
-    source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
-  },
-  {
-    id: 'excel-incorrect-reason-wpr-15day-rule',
-    category: 'Return / Exchange',
-    scenario: 'Incorrect Reason selected while Return creation',
-    keywords: [
-      'incorrect reason',
-      '15 days',
-      'exception window',
-      'dpwd',
-      'dpd',
-      'imvt',
-      'cctv_footage_image_verification',
-      'invoice interchange',
-      'leaked box',
-    ],
-    mandatoryChecks: [
-      '15-Day Exception Window: Returnable items = Return Period + 15 days (e.g., 2/7/14 + 15 = 17/22/29 days from delivery). Non-returnable items = 15 days from delivery.',
-      'Temporary Glitch: While creating WPR return, Cx sees an extra option for "leaked box images" — ask Cx to upload the product image in that field.',
-      'Exact TAT Communication: Communicate exact date & time (24 hours from complaint raised, e.g. "21st Aug 6:15 PM").',
-      'If Claim approved & Cx reports Invoice Interchange: Re-open primary case with clear comments, change Queue to Helpline, Status to Updated.',
-    ],
-    agentGuidance: [
-      'Within R/E window: Guide Cx to cancel wrong-reason RID and create new Return (Different product delivered -> Received a completely different product). Tag Return/Exchange > How do I return/exchange this item? > Incorrect Reason selected while Return creation.',
-      'Outside R/E window (within 15-day exception): Probe images (PPMP: Product + Collar tag; Non-PPMP: Product + Barcode) -> Tag ROH Cases - Probed for more information -> Create Return with DPWD,9 / DPD,7.',
-    ],
-    emailSubject: 'Incorrect Return Reason — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"{{customerName}}, I can see the return request for {{productName}} ({{orderId}}) was raised with an incorrect reason. Please cancel the existing return request on your Myntra App and create a fresh one:
-1. Go to Profile -> Orders -> Select {{productName}}
-2. Tap Return -> Select 'A different product was delivered' -> 'Received a completely different product'
-3. Upload clear photos of the complete product, brand/price tag, and barcode sticker (if Non-PPMP)
-4. Select your refund mode and tap Done.
-
-Once created, an automatic verification task will be generated and we will share a resolution within 24–48 hours."`,
-    source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
-  },
-  {
-    id: 'excel-incorrectly-marked-delivered-5day',
+    id: 'voice-chat-fake-delivery-attempt',
     category: 'Delivery',
-    scenario: 'Incorrectly marked delivered',
+    scenario: 'Fake Delivery Attempt',
     subScenarios: [
-      'Customer says order has been marked delivered over the call but did not receive product',
-      'Customer reached out within 5 days vs post 5 days since order marked delivered',
+      'Scenarios 1-4: Delivery attempt disputed / SDA rescheduled / collect elsewhere / false refusal',
+      'Scenario 5: APD today/not crossed + OFD + 24h crossed + no update',
+      'Scenario 6: APD today/not crossed + OFD + SDA attempted + Cx NOT disputing',
+      'Scenario 7: APD today/not crossed + OFD + no status update post OFD',
+      'Scenario 8: Cx initially disputing now wants to cancel (refuses at doorstep)',
     ],
+    subScenarioDetails: {
+      'Scenarios 1-4: Delivery attempt disputed / SDA rescheduled / collect elsewhere / false refusal': {
+        agentGuidance: [
+          '1. Mandatory Info: Advise Cx NOT to share cancellation OTP (FKL) with SDA, and inform we will attempt again in the next 24 hours.',
+          '2. Apologize and raise/follow up Disputing Delivery task; share Task TAT.',
+          '3. Tagging (Agent Assist): Delivery###I do not agree with the Delivery Attempt###Fake Delivery Attempt | Queue: Outbound | Status: Pending | SA Level: Packet.',
+          '4. Task Category: ML###Disputed delivery###Disputing delivery attempt OR 3PL###Disputed delivery###Disputing delivery attempt.',
+          '5. Article: AA_Disputing Delivery Attempt - [L1 (C,E,IB), L1.5, SM].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Fake Delivery Attempt (Scenarios 1-4)]
+
+"I apologize for the inconvenience with the delivery attempt for {{productName}} ({{orderId}}), {{customerName}}. I have raised/updated a priority ticket ({{incidentId}}), and we will attempt delivery again within the next 24 hours (Task TAT: [Task TAT]).
+
+Important: Please do NOT share any order cancellation OTP with the delivery executive if you still want the product delivered."`,
+      },
+      'Scenario 5: APD today/not crossed + OFD + 24h crossed + no update': {
+        agentGuidance: [
+          '1. Mandatory Info: Advise Cx NOT to share cancellation OTP (FKL) if SDA asks.',
+          '2. Apologize, raise Disputing Delivery task, and share Task TAT.',
+          '3. Tagging (Agent Assist): Delivery###I do not agree with the Delivery Attempt###Fake Delivery Attempt | Task: ML/3PL###Disputed delivery###Disputing delivery attempt | Queue: Outbound | Status: Pending | SA Level: Packet.',
+          '4. Article: AA_Disputing Delivery Attempt - [L1 (C,E,IB), L1.5, SM].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — OFD 24h Crossed, No Update]
+
+"I apologize for the delay in updating your Out for Delivery shipment {{productName}} ({{orderId}}), {{customerName}}. I have raised a priority ticket ({{incidentId}}) with our delivery team and you will receive an update within [Task TAT]. Please do NOT share any cancellation OTP with the delivery executive."`,
+      },
+      'Scenario 6: APD today/not crossed + OFD + SDA attempted + Cx NOT disputing': {
+        agentGuidance: [
+          '1. Acknowledge and inform the customer to wait for the next delivery attempt.',
+          '2. Tagging (SMART Assist): Delivery###Where is my Order?###Customer Awareness | Anxiety | Queue: Outbound | Status: Resolved | SA Level: Packet.',
+          '3. Article: AA_Disputing Delivery Attempt - [L1 (C,E,IB), L1.5, SM].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — OFD Attempted, Not Disputing]
+
+"Thank you for confirming, {{customerName}}. Our delivery partner will make the next delivery attempt for {{productName}} ({{orderId}}) shortly—kindly wait for the next attempt."`,
+      },
+      'Scenario 7: APD today/not crossed + OFD + no status update post OFD': {
+        agentGuidance: [
+          '1. Check if OFD entry has crossed 1 day (> 1 day)?',
+          '2. NO (<= 1 day): Before 8 PM -> wait till EOD (9 PM); After 8 PM -> wait 24 hours. Tagging (SMART Assist): Delivery###Where is my Order?###Customer Awareness | Anxiety | Queue: Outbound | Status: Resolved | SA Level: Packet.',
+          '3. YES (> 1 day + Cx came post 24h + still no update): Follow Scenario 5 (FKL OTP warning + apologize + share Task TAT). Tagging (Agent Assist): Delivery###I do not agree with the Delivery Attempt###Fake Delivery Attempt | Task: ML/3PL###Disputed delivery###Disputing delivery attempt.',
+          '4. Article: AA_Disputing Delivery Attempt - [L1 (C,E,IB), L1.5, SM].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — OFD No Status Update]
+
+[OFD <= 1 Day]:
+- Before 8 PM: "Your order {{productName}} is Out for Delivery today—please wait until End of Day (by 9:00 PM)."
+- After 8 PM: "Please allow up to 24 hours for delivery, and reach out if it is still unsuccessful."
+
+[OFD > 1 Day]:
+"I apologize for the delay. I have raised a priority ticket ({{incidentId}}) with our team and you will get an update within [Task TAT]. Please do NOT share any cancellation OTP."`,
+      },
+      'Scenario 8: Cx initially disputing now wants to cancel (refuses at doorstep)': {
+        agentGuidance: [
+          '1. SDA marks customer refused/rejected. FKL Cancellation OTP (FKL only) is shared with Delivery Agent to cancel.',
+          '2. IVR Call/SMS/Email triggers within 24 hours -> Cx must give consent to cancel.',
+          '3. Order will be cancelled & RTOed within next 24 hours (after consent) -> Refund initiated -> Share Refund TAT per Payment Mode.',
+          '4. Article: AA_Customer Initiated/Requested Order Cancellation - [L1 (C,E,IB),HC,SM,L1.5] / AA_Disputing Delivery Attempt - [L1 (C,E,IB), L1.5, SM].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Doorstep Cancellation]
+
+"Since you no longer wish to accept {{productName}} ({{orderId}}), please refuse it at the doorstep [FKL: share the cancellation OTP with the delivery executive]. You will receive an IVR/SMS/Email within 24 hours to confirm cancellation, after which the order will be cancelled/RTOed within 24 hours and your refund will be initiated."`,
+      },
+    },
     keywords: [
-      'incorrectly marked delivered',
-      'marked delivered',
-      '5 days',
-      'drop-off status',
-      'shipment drop-off',
-      'code verified delivery',
-      'upi',
-      'complete cod',
-      'imd',
-      'pod shared',
-    ],
-    mandatoryChecks: [
-      'Check 1: Confirm no parcel was received (if received wrong/empty -> Missing Component SOP).',
-      'Check 2 (Complete COD): Inform Cx to place a fresh order & log SDA feedback (Other > I have feedback for you > Courier partner). Coupon used is one-time and cannot be re-issued. If paid via UPI at doorstep -> go to Check 3.',
-      'Check 3 (5-Day Policy): Delivered Date = Day 0. If contacted AFTER 5 days -> Politely decline per 5-day disclaimer policy, share "Shipment drop-off status" (for FKL/EK), and tag Delivery > Where is my Order? > POD shared.',
-      'Check 4 (FKL/EK only): Check Shipment drop-off status (Neighbour/Security/Family/Reception) and ask Cx to check with them.',
-      'Check 5 (OTP/Code Verified Delivery): If OTP verified & Cx proactively shared OTP -> Decline (POD shared). If SDA asked for OTP -> probe reason, update notes, raise IMD Task.',
-    ],
-    agentGuidance: [
-      'Online / Partial COD (within 5 days & no OTP shared): Raise IMD Task (Issue: Delivery > Where is my Order? > Incorrectly Marked Delivered, Task: Delivery > Order Status > Incorrectly Marked Delivered, Queue: DC, Status: Open).',
-      'Complete COD paid via UPI: Validate UPI transaction screenshot (amount + txn) before raising IMD Task.',
-      'Educate Cx NOT to create Return/Exchange until issue is resolved (cancel if already created).',
-    ],
-    emailSubject: 'Incorrectly Marked Delivered — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"I sincerely apologize for the inconvenience, {{customerName}}. Let me first check the drop-off details for {{productName}} ({{orderId}}) — could you please confirm if any family member, neighbour, or security guard collected the parcel?
-
-[If within 5 days & not received]: I have raised a priority investigation ticket ({{incidentId}}) with our logistics team to verify the delivery proof. You will receive an update within [Task TAT]. Please do NOT create any return or exchange request while this investigation is open."`,
-    source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
-  },
-  {
-    id: 'excel-dispute-incorrectly-marked-delivered',
-    category: 'Delivery',
-    scenario: 'Dispute - Incorrectly Marked Delivered',
-    keywords: [
-      'dispute incorrectly marked delivered',
-      'reinvestigation delivered',
-      'parent task declined',
-      '5 days delivered',
-      're-open task',
-    ],
-    mandatoryChecks: [
-      'Reinvestigation requests are ONLY accepted within 5 days of the parent task’s decline (beyond 5 days -> Hard Decline).',
-      'Mandatory Notes: Must include the declined Parent Task ID in the Incident/Task notes.',
-      'If Reinvestigation Task is already Closed + Delivered & Cx still disputes: Check if Task was previously re-opened on customer dispute — if YES, claim stands declined; if NO, Re-open the Task and share follow-up TAT.',
-      'If it is an exchange order, take task/action on the exchange order packet level.',
-    ],
-    agentGuidance: [
-      'Issue Type: Delivery > Customer dispute > Incorrectly Marked Delivered (Queue: Outbound, Status: Pending).',
-      'Advise Cx not to create any return or exchange request until the dispute is resolved.',
-    ],
-    emailSubject: 'Dispute Incorrectly Marked Delivered — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"{{customerName}}, regarding your dispute for order {{orderId}} under {{incidentId}}:
-
-[If within 5 days of parent decline & not previously reopened]: I have initiated/re-opened a reinvestigation with our logistics team to re-verify the delivery proof. We will share an update with you within [Follow-up TAT]. Please do not raise a return/exchange request until this is resolved.
-
-[If beyond 5 days / already reopened earlier]: As per our 5-day reinvestigation policy, we won't be able to reopen this claim further."`,
-    source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
-  },
-  {
-    id: 'excel-order-cancellation-request',
-    category: 'Order',
-    scenario: 'Customer Initiated/Requested Order Cancellation',
-    subScenarios: [
-      'Customer wants to cancel product as order got delayed in delivery/shipping',
-      'Order status is WIP / Packed or cancellation already raised but not cancelled',
-      'Order status is Shipped or cancellation already raised but not cancelled',
-    ],
-    keywords: [
-      'cancel order',
-      'order cancellation',
-      'wip',
-      'packed',
-      'shipped',
-      'darveys',
-      'luxe india',
-      'gold coin',
-      'silver coin',
-      'fine jewellery',
+      'fake delivery attempt',
+      'disputing delivery',
+      'fkl otp',
+      'cancellation otp',
+      'heavy load',
+      'whatsapp reschedule',
+      'ndr',
+      'refused',
+      'oda',
       'rto',
     ],
     mandatoryChecks: [
-      'Multi-item Packet: Cancelling one item cancels the ENTIRE packet (individual items in a packet cannot be cancelled).',
-      'If delayed task is already raised & Cx wants cancellation: Cancel order and CLOSE the delayed task.',
-      'Luxe India: Cancellable only within 24 hours of order placement; post 24 hours -> Non-cancellable (raise delay task instead).',
-      'Gold/Silver Coin/Bar & Fine Jewellery: Only cancellable if WIP + promise date crossed (fill form, 24h TAT). Any other status -> DO NOT cancel, ask Cx to refuse at doorstep.',
-      'Check Response Sheet V5 before filling cancellation form to avoid duplicate entries (24h TAT; post-24h -> 48h extended TAT).',
+      'FKL Mandatory Info: Inform Cx NOT to share any cancellation OTP if they do not want to cancel the order.',
+      'Existing Task Check (Packet ID): If Delayed or Disputing Delivery task already exists, follow up on SAME task (or Re-open if closed) and add new VOC in Task & Incident Notes — NO duplicate task.',
+      'Exchange on Hold: Follow respective On-Hold SOP — do NOT raise disputing delivery attempt task.',
+      'Heavy Load / 3P Failed Delivery without OFD: Still raise Disputing Delivery Attempt task.',
+      'WhatsApp Reschedule & NDR: If Cx declines reschedule on WhatsApp -> auto task created. NDR triggers within 24h for Refused / Not Reachable / ODA / Incorrect Number (Refuse -> RTO 24h; Re-attempt -> next batch).',
     ],
     agentGuidance: [
-      'WIP/Packed: Fill cancellation form & share 24h TAT. Tag Cancel > I want to cancel my order > Order cancellation Request.',
-      'Shipped (Not OFD) & both Cx/CC unable to cancel: Raise task (FKL: ML > Order Status > Shipped To RTO - Reached DC; 3PL: 3PL > Order Status > Shipped To RTO) under Cancel > Customer Refused - Order not cancelled.',
-      'OFD within 24h: Cannot cancel from backend — advise Cx to refuse at doorstep.',
+      'Select exact sub-scenario (Scenarios 1-4 / Scenario 5 / Scenario 6 / Scenario 7 / Scenario 8) above for exact steps & tagging.',
+      'Tagging: Delivery###I do not agree with the Delivery Attempt###Fake Delivery Attempt (or Customer Awareness | Anxiety for non-disputing / OFD <= 1d).',
+      'Article: AA_Disputing Delivery Attempt - [L1 (C,E,IB), L1.5, SM].',
     ],
-    emailSubject: 'Order Cancellation — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
+    emailSubject: 'Fake Delivery Attempt — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Fake Delivery Attempt]
 
-"Sure {{customerName}}, regarding your cancellation request for {{productName}} ({{orderId}}):
-
-• [If WIP / Packed]: I have submitted your cancellation request under {{incidentId}}. Please allow up to 24 hours for the cancellation to reflect, after which your refund will be initiated to your original payment mode. (Note: If there are multiple items in the same packet, the entire packet gets cancelled.)
-• [If Out for Delivery]: Since the order is already out for delivery, it cannot be cancelled from our backend. Please refuse the delivery at your doorstep, and your refund will be processed automatically once it returns."`,
-    source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
-  },
-  {
-    id: 'excel-delivery-status-not-updated',
-    category: 'Return / Exchange',
-    scenario: 'Delivery status not updated',
-    keywords: [
-      'delivery status not updated',
-      'time taken to mark order delivered',
-      'remains shipped',
-      'not marked delivered',
-      '24 hours ml',
-      '48 hours 3pl',
-      'shipped to delivered',
-    ],
-    mandatoryChecks: [
-      'Status update SLA: 24 hours for ML/FKL and 48 hours for 3PL from the time of delivery.',
-      'Probe approximate delivery time from the customer and record it in Incident/Task notes.',
-      'If 24h (ML/FKL) or 48h (3PL) has NOT crossed: Ask Cx to wait; tag Return/Exchange > How do I return/exchange this item? > Time taken to mark order delivered.',
-      'If 24h / 48h HAS crossed: Request Product images (PPMP & Non-PPMP) + Barcode image (Non-PPMP), raise Task (ML/3PL - Order Status - Shipped To Delivered), and share Task TAT.',
-    ],
-    agentGuidance: [
-      'Issue Type (Post SLA): Return/Exchange > How do I return/exchange this item? > Delivery status not updated (Selector: Mark Order as - Delivered, SA Level: Packet).',
-    ],
-    emailSubject: 'Delivery Status Not Updated — Voice Call Script',
-    emailTemplate: `[VOICE / CHAT SCRIPT — Order Status Not Updated as Delivered]
-
-[Within 24h FKL/ML or 48h 3PL]:
-"As far as I have checked, {{productName}} ({{orderId}}) was delivered today. It takes up to 24 hours (ML/FKL) or 48 hours (3PL) for the delivery status to update in the app. Please wait for this timeline—if it remains unchanged after 24/48 hours, reach out to us and we will help resolve it."
-
-[Post 24h FKL/ML or 48h 3PL]:
-"We are sorry that your order is not marked as delivered yet. To prioritize this:
-- [PPMP]: Please share clear images of the product along with brand details.
-- [Non-PPMP]: Please share clear images of the product along with the barcode.
-Let me forward this right away—we will share further updates on or before [Task TAT]. You can track your ticket in the Help Center on the Myntra App or Website."`,
-    source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
-  },
-  {
-    id: 'excel-change-mode-of-refund',
-    category: 'Refund',
-    scenario: 'Change mode of Refund',
-    keywords: [
-      'change mode of refund',
-      'refund mode',
-      'neft',
-      'imps',
-      'rbi guidelines',
-      'pps',
-      'cancel return',
-    ],
-    mandatoryChecks: [
-      'Refund mode CANNOT be changed from our end once the return is created by the customer.',
-      'LEGAL COMPLIANCE: NEVER use the phrase "as per RBI guidelines" in any refund TAT communication.',
-      'Guide Cx to cancel the existing return and create a new return with their preferred refund mode within the return window.',
-    ],
-    agentGuidance: [
-      'Issue Type: Return/Exchange > Cancel my Return/Exchange > Change mode of Refund (SA Level: Return).',
-      'Check PPS/IMPs log once return is marked picked up / accepted to share accurate refund status & TAT (refer Article 0002).',
-    ],
-    emailSubject: 'Change Mode of Refund — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"{{customerName}}, once a return request is created, the refund mode cannot be changed from our end. However, you can easily cancel the current return from your Myntra App (Profile -> Orders -> Select Return -> Cancel Return) and create a new return with your preferred refund mode, as long as it's within the return window."`,
-    source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
-  },
-  {
-    id: 'excel-tag-loop-wrong-unreadable',
-    category: 'Return / Exchange',
-    scenario: 'Tag Loop Wrong/Unreadable',
-    keywords: [
-      'tag loop wrong',
-      'tag loop unreadable',
-      'unreadable',
-      'seal tag mismatch',
-      'maturity',
-      'cohort',
-      'flagged pincode',
-      'detached tag loop',
-    ],
-    mandatoryChecks: [
-      'Confirm whether the Tag Loop is attached to the product or NOT attached (detached/broken -> follow Detached Tag Loop SOP).',
-      'Check 1 (Maturity): Early/New -> Action A (Raise Task & share TAT). Mature -> Check 2.',
-      'Check 2 (Cohort): A1 -> Check 3. A2 or A3 -> Action A.',
-      'Check 3 (Flagged Pincode): Yes -> Action A. No -> Action B (L1 creates & closes Task, approves claim + return/exchange, shares Pickup & Refund/Delivery TAT).',
-    ],
-    agentGuidance: [
-      'Return Tag: Return/Exchange > Why is my return rejected/put on hold? > Tag Loop Wrong/Unreadable (SA Level: Return, Task: RETURN - Return/Exchange Request - Tag Loop Wrong/Unreadable).',
-      'Exchange Tag: Return/Exchange > Why is my Exchange rejected/put on hold? > Tag Loop Wrong/Unreadable (SA Level: Item of parent item).',
-      'Note: If unable to approve exchange in Action B, keep Task open and share Task TAT.',
-    ],
-    emailSubject: 'Tag Loop Wrong / Unreadable — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"{{customerName}}, could you please confirm whether the tag loop is still attached to {{productName}} ({{orderId}}) or detached?
-
-[Action A]: Your return/exchange is on hold due to an unreadable/mismatched seal tag. I have raised a priority verification ticket ({{incidentId}}) with our quality team, and we will update you within [Task TAT].
-
-[Action B — Approved]: Your claim has been approved and your return/exchange is processed. Pickup/delivery will be completed within [TAT], followed by your refund/replacement."`,
-    source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
-  },
-  {
-    id: 'excel-tag-loop-damaged-detached-missing',
-    category: 'Return / Exchange',
-    scenario: 'Tag Loop Damaged/Detached/Missing',
-    keywords: [
-      'tag loop damaged',
-      'tag loop detached',
-      'tag loop missing',
-      'broken tag',
-      'exception log',
-      'nike',
-      'birkenstock',
-      'adidas',
-      'mli',
-      'roh complaints approved',
-    ],
-    mandatoryChecks: [
-      'Brand Restriction (Action B): For Nike, Birkenstock, Adidas, Adidas Originals & MLI brands, DO NOT approve return — raise respective task & share Task TAT.',
-      'Check Maturity -> Cohort (A1) -> Flagged Pincode (No) -> Exception Log (Profile > Exception logs > ROH Complaints Approved in last 90 days).',
-      'If total ROH approvals <= 3: Approve claim, close/document task, approve/create Return or Exchange, share TAT.',
-      'If total ROH approvals > 3 (or Early/New, A2/A3, Flagged Pincode): Follow Action A — raise Task & share Task TAT (if task already exists, follow Parent Task Follow-UP SOP).',
-    ],
-    agentGuidance: [
-      'Return Issue Type: Return/Exchange > Why is my return rejected/put on hold? > Tag Loop Damaged / Detached / Missing (SA Level: Return).',
-      'Exchange Issue Type: Return/Exchange > Why is my Exchange rejected/put on hold? > Tag Loop Damaged / Detached / Missing (SA Level: Item of parent order).',
-    ],
-    emailSubject: 'Tag Loop Damaged / Missing — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"{{customerName}}, regarding the damaged/detached/missing tag loop on {{productName}} ({{orderId}}):
-
-[Action A / Restricted Brand (Nike/Birkenstock/Adidas/MLI)]: I have logged your concern under {{incidentId}} with our verification team. They will review it on priority and share an update within [Task TAT].
-
-[Action B — Approved]: Your claim has been approved and your return/exchange is confirmed. Pickup/delivery will be arranged within [Pickup/Delivery TAT]."`,
-    source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
-  },
-  {
-    id: 'excel-scheduled-quicker-delivery-mnow',
-    category: 'Delivery',
-    scenario: 'Scheduled/Quicker Delivery Not Available',
-
-    keywords: [
-      'scheduled delivery',
-      'quicker delivery',
-      'faster delivery',
-      'express delivery',
-      'm-express',
-      'mnow',
-      'cpd changed',
-      'epd changed',
-      'specific time',
-    ],
-    mandatoryChecks: [
-      'Educate customer that scheduled or faster/expedited delivery is NOT available once an order is placed.',
-      'M-Express: Metro = 2 days, Non-Metro = 3 days (select style IDs & pincodes). M-Express+ = Same day or next day.',
-      'MNOW: Ultra-fast same-day delivery within 30 mins – 2 hrs (or overnight delivered before 2 PM next day), based on style & pincode.',
-      'If CPD/EPD changed: Apologize and reassure delivery on or before the revised promised date shown in the App.',
-    ],
-    agentGuidance: [
-      'Issue Type: Delivery > I want Delivery at specific time > Scheduled/Quicker Delivery Not Available.',
-      'SA Level: Non-Order (if order not placed) or Order/Packet Level (if order placed).',
-    ],
-    emailSubject: 'Scheduled / Quicker Delivery — Voice Call Script',
-    emailTemplate: `[VOICE CALL SCRIPT]
-
-"{{customerName}}, currently we don't have an option to schedule a specific delivery time slot or expedite {{productName}} ({{orderId}}) once the order is placed. However, our logistics team is working to deliver it on or before the Promised Date shown in your Myntra App.
-
-For future orders, you can check M-Express (2–3 days) or MNOW (30 mins – 2 hrs) availability directly on the product page and checkout for your pincode."`,
-    source: 'sop-excel',
-    lobs: ['email', 'voice', 'chat'],
-  },
-  {
-    id: 'word-refund-rrn-arn-tat',
-    category: 'Refund',
-    scenario: 'Refund Pending / RRN & ARN Status / Payment Mode TAT',
-    keywords: [
-      'refund pending',
-      'rrn',
-      'arn',
-      '104 hours',
-      'pps blank',
-      'bank_account_updated',
-      'neft',
-      'upi',
-      'net banking',
-      'credit card',
-      'myntra credit',
-      'myncash',
-      'paylater',
-      'lazypay',
-    ],
-    mandatoryChecks: [
-      'Refund TAT by Payment Mode (Day 1 = Refund Initiated Date): UPI = 1 day | NEFT = 1 day | Wallets = 1 day (max 2d) | Debit/Credit Card = 5 days | Paylater/Lazypay = 5 days | Net Banking = 7 days | EMI = 7 days | Myntra Credit/SuperCoins/Gift Card = 2 hrs (max 2d).',
-      'Pending UPI/Card/Net Banking Refund: Ask Cx to wait 104 hours for refund processing.',
-      'PPS Blank (Cancellation/Return): Inform Cx refund is not initiated yet and will be processed within 24 hours.',
-      'RRN Pending Customer Action: Ask Cx to edit bank details under My Myntra Account (PPS retries in 3–4 hours; if unable, log out & log back in).',
-    ],
-    agentGuidance: [
-      'Issue Type: Refund > Return-refund pending > Time taken for refund / Refunded TAT shared / Refunded-Shared Bank ref (when RRN/ARN shared) / ARN Number Required (when ARN missing post TAT).',
-      'For Cancellation: Refund > Order Cancelled/RTO/LOST > Refunded TAT shared / Refunded-Shared Bank ref.',
-    ],
-    emailSubject: 'Refund Status & RRN/ARN — Voice / Chat Script',
-    emailTemplate: `[VOICE / CHAT SCRIPT — Refund Status]
-
-[Pending (104 Hours)]:
-"A refund of Rs. [Amount] was initiated on [Date] and is currently pending. Please wait up to 104 hours for the refund to be processed (this is the maximum timeframe)."
-
-[PPS Blank (24 Hours)]:
-"Your order has been cancelled, and the refund of Rs. [Amount] for {{productName}} is expected to be initiated within the next 24 hours."
-
-[RRN Success — Share Bank Reference]:
-"Your refund of Rs. [Amount] was initiated on [Date] and will be credited to your [UPI (1 day) / NEFT (1 day) / Card (5 days) / Net Banking (7 days)] within [TAT]. Your refund reference number (RRN/ARN) is [RRN/ARN]—please share this with your bank support team if needed."
-
-[Myntra Credit / MynCash]:
-"Your refund of Rs. [Amount] has been credited to your Myntra Credit / MynCash. Note that original credit validity does not extend on returns/cancellations."`,
+"I apologize for the inconvenience with the delivery attempt for {{productName}} ({{orderId}}), {{customerName}}. I have raised/updated a priority ticket ({{incidentId}}), and we will attempt delivery again within the next 24 hours. Please do NOT share any cancellation OTP with the delivery executive."`,
     source: 'sop-excel',
     lobs: ['voice', 'chat'],
   },
   {
-    id: 'word-invoice-gt-charges',
-    category: 'Order',
-    scenario: 'Invoice Request & GT Charges',
+    id: 'voice-chat-no-pickup-attempt',
+    category: 'Pickup / Return',
+    scenario: 'No Pick Up Attempt( Active RID)',
+    subScenarios: [
+      'Scenarios 1-5: Pickup attempt disputed / SDA rescheduled / collect elsewhere / false refusal / OFP 24h+ no update',
+      'Scenario 6: OTP-verified 3PL pickup (except FKL/Ekart) with NDR remarks',
+      'Scenario 7a: OFP <= 1 day (no status update post OFP)',
+      'Scenario 7b: OFP > 1 day + Cx comes post 24h + still no update',
+    ],
+    subScenarioDetails: {
+      'Scenarios 1-5: Pickup attempt disputed / SDA rescheduled / collect elsewhere / false refusal / OFP 24h+ no update': {
+        agentGuidance: [
+          '1. Raise task & share Task TAT (do NOT assure 24h reattempt — say we will TRY to reattempt within 24h and follow up until Task TAT). Capture Old RID, Old RID creation date, and New RID in task/INC notes.',
+          '2. If Pickup Details show Customer refused / not reachable / ODA / Incorrect number: educate NDR Script (within 24h Cx receives call/SMS/email to confirm reattempt).',
+          '3. L1(IB/Chat): Do warm transfer/chat transfer to L1.5/TL ONLY if Cx disagrees with TAT and insists on transfer.',
+          '4. Tagging: Return/Exchange###I do not agree with your Pick up attempt###No Pick Up Attempt | Task: Pick-Up###Disputed pickup###Disputing pick up attempt | Queue: Outbound | Status: Pending | SA Level: Return.',
+          '5. Article: AA_Active RID | Customer disputing on the Pickup Attempt - Global (All LOBs).',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — No Pick Up Attempt (Scenarios 1-5)]
+
+"I apologize for the missed pickup attempt for {{productName}} ({{orderId}}), {{customerName}}. A ticket ({{incidentId}}) has been raised and we will try to reattempt the pickup within the next 24 hours and follow up until [Task TAT]. You can track it in the Help Center on the Myntra App/Website.
+
+[3PL Pickups Only]: Please do NOT share any OTP until the pickup executive arrives at your doorstep."`,
+      },
+      'Scenario 6: OTP-verified 3PL pickup (except FKL/Ekart) with NDR remarks': {
+        agentGuidance: [
+          '1. Check Pickup Details for Customer refused / not reachable / ODA / Incorrect contact number.',
+          '2. Educate NDR process (within 24h Cx receives call/SMS/email to confirm reattempt) + MANDATORY info: do NOT share OTP until SDA reaches doorstep.',
+          '3. Capture Old RID, creation date, and New RID in task/INC notes + add clear notes in INC.',
+          '4. Tagging (SMART Assist): Return/Exchange###Pickup/Exchange serviceability/policy###Return/Exchange serviceability/policy | SA Level: Return.',
+          '5. Article: AA_Active RID | Customer disputing on the Pickup Attempt - Global (All LOBs).',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — 3PL OTP-Verified Pickup NDR]
+
+"Within 24 hours of the pickup remarks being updated, you will receive a call, SMS, or email to confirm a reattempt for {{productName}}. Please do NOT share any OTP until the pickup executive reaches your doorstep."`,
+      },
+      'Scenario 7a: OFP <= 1 day (no status update post OFP)': {
+        agentGuidance: [
+          '1. Before 8 PM: Inform Cx to wait until 8 PM.',
+          '2. After 8 PM: Request Cx to wait for 24 hours and reach out if pickup is still unsuccessful.',
+          '3. Tagging (SMART Assist): Return/Exchange - Where is my pickup? - Time taken for Pickup | SA Level: Return.',
+          '4. Article: AA_Active RID | Customer disputing on the Pickup Attempt - Global (All LOBs).',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — OFP <= 1 Day, No Update]
+
+[Before 8 PM]: "Your return for {{productName}} is Out for Pickup today—kindly wait until 8:00 PM."
+[After 8 PM]: "Please wait for 24 hours and reach out to us if the pickup is still unsuccessful."`,
+      },
+      'Scenario 7b: OFP > 1 day + Cx comes post 24h + still no update': {
+        agentGuidance: [
+          '1. Raise task & share Task TAT; capture Old RID, creation date of old RID, and New RID in task/INC notes.',
+          '2. Tagging: Return/Exchange###I do not agree with your Pick up attempt###No Pick Up Attempt | Task: Pick-Up###Disputed pickup###Disputing pick up attempt | Queue: Outbound | Status: Pending | SA Level: Return.',
+          '3. Article: AA_Active RID | Customer disputing on the Pickup Attempt - Global (All LOBs).',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — OFP > 1 Day, No Update]
+
+"I apologize for the delay in picking up {{productName}}, {{customerName}}. I have raised a priority pickup ticket ({{incidentId}}) and we will follow up until [Task TAT]. [3PL: Please do not share OTP until the executive arrives at your doorstep.]"`,
+      },
+    },
     keywords: [
-      'invoice',
-      'get invoice',
-      'gt charges',
-      'goods and transport',
-      'adidas invoice',
-      'h&m invoice',
-      'before august 2019',
-      'corrupted invoice',
+      'no pick up attempt',
+      'no pickup attempt',
+      'active rid',
+      'disputing pickup',
+      'ofp',
+      'pickup otp',
+      '3pl pickup',
+      'ndr pickup',
+      'pickup tracking id',
     ],
     mandatoryChecks: [
-      'Cancelled Order: Invoice CANNOT be shared on a cancelled order.',
-      'Shipped Order (not delivered): Educate Cx to download invoice from App once delivered.',
-      'Unable to download / Corrupted / Pre-Aug 2019: Check if downloadable and send via InApp; if failing, highlight to TL/TC via Internal Highlight Form (Pending, 48h TAT).',
-      'Adidas or H&M Invoice: Fill form and share 48 hours TAT (Status: Pending).',
-      'GT Charges: Accounted separately for logistics/handling; dedicated invoice shared within 24 to 72 hours from delivery.',
+      'Return on Hold (Pickup tracking ID not generated): Do NOT create disputing pickup task — follow up on the auto-task.',
+      'Pickup ID not generated but Cx claims picked up: Probe which product was picked (wrong/extra -> close ROH task & follow wrong/extra SOP; single product -> picked up status not updated SOP).',
+      'Mandatory 3PL OTP Warning (all except ML/FKL/Ekart): Inform Cx NOT to share any OTP until SDA arrives at doorstep.',
+      'Do NOT assure 24h reattempt — inform Cx we will TRY to reattempt within 24h and follow up until Task TAT. If not OFP on promise day -> wait till EOD (9 PM).',
+      'Existing Task Check (Return ID): If Delayed/Disputing Pickup task already exists, follow up on SAME task with new VOC in Task & Incident Notes — NO duplicate task.',
     ],
     agentGuidance: [
-      'Issue Type: Order > Invoice Related > Invoice Shared (or GT charges Enquiry for GT charges, SA Level: Order/Packet/Item).',
+      'Select exact sub-scenario (Scenarios 1-5 / Scenario 6 / Scenario 7a / Scenario 7b) above for exact steps & tagging.',
+      'Tagging: Return/Exchange###I do not agree with your Pick up attempt###No Pick Up Attempt (SA Level: Return).',
+      'Article: AA_Active RID | Customer disputing on the Pickup Attempt - Global (All LOBs).',
     ],
-    emailSubject: 'Invoice & GT Charges — Voice / Chat Script',
-    emailTemplate: `[VOICE / CHAT SCRIPT — Invoice & GT Charges]
+    emailSubject: 'No Pick Up Attempt — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — No Pick Up Attempt]
 
-[Self-Serve Steps]:
-"You can download the invoice from the Myntra App: Go to 'My Orders' -> select the delivered item -> tap 'Get Invoice' below the item (the complete packet invoice will download)."
-
-[Pre-Aug 2019 / Corrupted / Adidas / H&M]:
-"I have escalated your invoice request to our team—please allow up to 48 hours for the invoice to be shared."
-
-[GT Charges]:
-"Rs. [Amount] has been levied as Goods & Transport (GT) charges for logistical and handling expenses. A dedicated invoice for GT charges will be shared within 24 to 72 hours from delivery."`,
+"I apologize for the missed pickup attempt for {{productName}} ({{orderId}}), {{customerName}}. A ticket ({{incidentId}}) has been raised and we will try to reattempt within 24 hours and follow up until [Task TAT]. [3PL: Do not share OTP until the executive is at your doorstep.]"`,
     source: 'sop-excel',
     lobs: ['voice', 'chat'],
   },
   {
-    id: 'word-warranty-nexxbase',
+    id: 'voice-chat-wrong-product-return',
     category: 'Return / Exchange',
-    scenario: 'Warranty Related (Non-Returnable Manufacturing Defect)',
+    scenario: 'Wrong Product return',
+    subScenarios: [
+      '1a. R/E window breached — Within 15-day exception window',
+      '1a. R/E window breached — Outside 15-day exception window',
+      '1b. R/E window NOT breached / Non-Returnable / App tech issue',
+    ],
+    subScenarioDetails: {
+      '1a. R/E window breached — Within 15-day exception window': {
+        agentGuidance: [
+          '1. Check if product images are handy: Request Cx to share clear images via Help Text (PPMP: complete product + collar tag; Non-PPMP: complete product + barcode). Inform Cx resolution within 48 hours after receiving images.',
+          '2. Tagging (if images not shared yet): Return/Exchange###Pickup/Exchange serviceability/policy###ROH Cases - Probed for more information (Agent Assist).',
+          '3. After receiving images (do NOT click Create Incident in Agent Assist): Create return with Reason "A different product was delivered, DPWD, 9" & Sub-reason "Different: product was delivered, DPD, 7" -> auto task generated.',
+          '4. Add image INC ID in task notes & communicate exact TAT (date & time) for WPR auto task.',
+          '5. Article: WPR_Customer Guided to Create Return.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — WPR Within 15-Day Exception]
+
+[Before Images]:
+"To process your wrong product concern for {{productName}} ({{orderId}}), {{customerName}}, please share clear images of the complete product along with the [collar tag (PPMP) / barcode (Non-PPMP)] via the Help Text link. We will provide a resolution within 48 hours after receiving the images."
+
+[After Images & Return Created]:
+"I have created the return request for you—our team will review it and share an update by [Exact Task TAT Date & Time]."`,
+      },
+      '1a. R/E window breached — Outside 15-day exception window': {
+        agentGuidance: [
+          '1. Politely decline the claim as it is outside the 15-day exception window.',
+          '2. Tagging (SMART Assist): Return/Exchange###Pickup/Exchange Serviceability/Policy###Return/Exchange Serviceability/Policy.',
+          '3. Article: WPR_Customer Guided to Create Return.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Outside 15-Day Exception Window]
+
+"I understand your concern regarding {{productName}} ({{orderId}}), {{customerName}}, however the 15-day complaint window has expired, so we are unable to accept this claim as per policy."`,
+      },
+      '1b. R/E window NOT breached / Non-Returnable / App tech issue': {
+        agentGuidance: [
+          '1. Redirect Cx to My-Order section (stay on call to assist if needed): Profile > Orders > Item > Return > Different product delivered > "Received a completely different product" > Upload Images > Select refund method > Done.',
+          '2. Once RID is created, auto task is generated (48h resolution, handled by IMVT team). Communicate exact Task TAT (date & time).',
+          '3. Tagging (Agent Assist): Return/Exchange###How do I return/exchange this item?###Incorrect Reason selected while Return creation.',
+          '4. Article: WPR_Customer Guided to Create Return.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Guided Return on App]
+
+"You can create the return directly in the Myntra App: Profile -> Orders -> Select {{productName}} -> Return -> Different product delivered -> Received a completely different product -> Upload Images -> Done. Once created, you will get an update by [Exact Task TAT Date & Time]."`,
+      },
+    },
     keywords: [
-      'warranty',
-      'nexxbase',
-      'manufacturing defect',
-      '8882132132',
-      'denial letter',
+      'wrong product return',
+      '15 day',
+      'exception window',
+      'dpwd',
+      'dpd',
+      'collar tag',
+      'imvt',
+      'cctv_footage_image_verification',
+      'garbage item',
     ],
     mandatoryChecks: [
-      'Confirm item is non-returnable/non-exchangeable as per policy, but covered under 1-year brand warranty for manufacturing defects.',
-      'Share brand support details (Nexxbase: 8882132132 / support@nexxbase.com).',
-      'If brand is unable to resolve, ask Cx to share the denial letter for further assistance.',
+      '15-Day ROH/EOH Exception Window: Returnable = Return period + 15 days (17/22/29 days from delivery); Non-Returnable = 15 days from delivery. Initiated within window = eligible.',
+      'Garbage Item (polybags, papers, cotton, waste) = Full Missing Product (Missing Component SOP) with clear Cx VOC. Incorrect usable/garbage product (e.g., torn towel) = WPR SOP.',
+      'Invoice Interchange Post-Approval: L1 re-opens primary case with clear comments, changes Incident Queue to Helpline & Status to Updated.',
+      'IMVT Queue: CCTV_Footage_Image_Verification (share Task TAT if Cx follows up).',
     ],
     agentGuidance: [
-      'Issue Type: Return/Exchange > Pickup return/exchange serviceability policy > Return exchange serviceability policy.',
+      'Select exact sub-scenario above (Within 15-day exception / Outside exception / Within R/E window).',
+      'Article: WPR_Customer Guided to Create Return.',
     ],
-    emailSubject: 'Warranty Claim — Voice / Chat Script',
-    emailTemplate: `[VOICE / CHAT SCRIPT — Warranty Claim]
+    emailSubject: 'Wrong Product Return — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Wrong Product Return]
 
-"This product is not eligible for return or exchange under our return policy, {{customerName}}. However, it is covered under a 1-year warranty for manufacturing defects. You can contact the brand directly at 8882132132 or support@nexxbase.com. If the brand is unable to resolve the issue, please share the denial letter with us so we can assist you further."`,
+"Please select the exact sub-scenario above (Within 15-day exception / Outside exception / Within R/E window) for the exact steps and script."`,
     source: 'sop-excel',
     lobs: ['voice', 'chat'],
   },
   {
-    id: 'word-task-followup-scripts',
-    category: 'Escalation / Voice',
-    scenario: 'Task Raised / Delayed Response / Already Raised',
+    id: 'voice-chat-invoice-interchange',
+    category: 'Return / Exchange',
+    scenario: 'Invoice interchange',
+    subScenarios: [
+      'Before Receiving Product Images from Customer',
+      'After Receiving Product Images from Customer',
+    ],
+    subScenarioDetails: {
+      'Before Receiving Product Images from Customer': {
+        agentGuidance: [
+          '1. Request Cx to share images via Help Text: PPMP = Complete product images + collar tag image; Non-PPMP = Complete product images + barcode image.',
+          '2. Tagging: Return/Exchange###Pickup/Exchange serviceability/policy###ROH Cases - Probed for more information.',
+          '3. Article: WPR_Invoice interchange-Customer has got wrong product and there is a mismatch in the quantity.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Invoice Interchange (Probe Images)]
+
+"I apologize for the mismatch in your order {{orderId}}, {{customerName}}. To investigate this invoice interchange issue, please share clear images of the complete product along with the [collar tag (PPMP) / barcode (Non-PPMP)] via the Help Text link."`,
+      },
+      'After Receiving Product Images from Customer': {
+        agentGuidance: [
+          '1. Create a return on one product -> an auto task (Wrong product received) is generated.',
+          '2. Update clear notes in both Task and Incident, and communicate the EXACT Task TAT (date & time) to Cx.',
+          '3. Tagging: Return/Exchange###How do I return/exchange this item?###Wrong Product Received.',
+          '4. Article: WPR_Invoice interchange-Customer has got wrong product and there is a mismatch in the quantity.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Invoice Interchange (Post Images)]
+
+"Thank you for sharing the images, {{customerName}}. I have created the return and raised a Wrong Product Received ticket for your order {{orderId}}. Our team will share an update by [Exact Task TAT Date & Time]."`,
+      },
+    },
     keywords: [
-      'task raised',
-      'already raised',
-      'delayed response',
-      'ticket status',
-      'follow up',
-      'help center',
+      'invoice interchange',
+      'mismatch in quantity',
+      'ordered 3',
+      'color or pattern',
+      'collar tag',
+      'helpline',
     ],
     mandatoryChecks: [
-      'Check if a task is already raised before creating a new one.',
-      'If delayed past expected timeline, assure Cx of an update within the next 24 hours.',
-      'Remind Cx they can track ticket status anytime via Help Center on the Myntra App or Website.',
+      'Definition: Cx ordered multiple items (e.g., 3 products) and received 1 wrong product (quantity mismatch).',
+      'Color/Pattern Mismatch: If Cx proactively confirms color/pattern is different on call, follow Non-Returnable SOP (probe images & raise return).',
+      '15-Day Window & Post-Approval: Same 15-day ROH/EOH window applies. If approved claim has invoice interchange, re-open primary case -> Queue: Helpline, Status: Updated.',
     ],
     agentGuidance: [
-      'Use the matching Task Raised / Delayed / Already Raised script and update clear notes in the Incident.',
+      'Before images: Probe PPMP/Non-PPMP images (ROH Cases - Probed for more information).',
+      'After images: Create return on 1 product -> auto WPR task -> share exact TAT (date & time).',
     ],
-    emailSubject: 'Ticket Status Update — Voice / Chat Script',
-    emailTemplate: `[VOICE / CHAT SCRIPT — Task Follow-up]
+    emailSubject: 'Invoice Interchange — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Invoice Interchange]
 
-[Task Raised]:
-"Your concern has been escalated and a ticket ({{incidentId}}) has been raised. We will proactively follow up and provide an update on or before [Task TAT]. You can also track it in the Help Center on the Myntra App/Website."
-
-[Task Delayed]:
-"Thank you for your patience. The resolution is taking slightly longer than anticipated, but we are actively working on it—you can expect an update within the next 24 hours."
-
-[Task Already Raised]:
-"A ticket is already raised for your concern, and we are actively following up. Kindly allow until [Task TAT] for a detailed update."`,
+"Please select Before or After Receiving Product Images above."`,
     source: 'sop-excel',
     lobs: ['voice', 'chat'],
   },
   {
-    id: 'word-email-support-callback',
-    category: 'Escalation / Voice',
-    scenario: 'Email Support & Call Back (Chat)',
+    id: 'voice-chat-roh-wpr-sda-failed-images',
+    category: 'Return / Exchange',
+    scenario: 'return on hold wrong product but SDA failed uploade the images',
+    subScenarios: [
+      'Scenario 1 (2.A): SDA failed to upload images + WPR + Within window',
+      'Scenario 1 (2.B): SDA failed to upload images + WPR + Outside window (Images available)',
+      'Scenario 1 (3): SDA failed to upload images + NOT Wrong Product',
+      'Scenario 2 (2.1): SDA image shows wrong product handed over + Cx claims WPR',
+      'Scenario 2 (2.2): SDA image shows wrong product + Cx claims CORRECT product',
+      'Scenario 3: SDA uploaded image matches with PDP',
+    ],
+    subScenarioDetails: {
+      'Scenario 1 (2.A): SDA failed to upload images + WPR + Within window': {
+        agentGuidance: [
+          '1. Confirm SDA failed to upload images and Cx received a Wrong Product.',
+          '2. Decline the on-hold return and ask Cx to create a new return with reason "Different product was delivered".',
+          '3. Tagging (SMART Assist): Return/Exchange###How do I return/exchange this item?###Incorrect Reason selected while Return creation.',
+          '4. Article: SDA failed to upload the images - ROH WPR.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — SDA Failed Images + WPR Within Window]
+
+"I have declined the on-hold return for {{productName}} ({{orderId}}), {{customerName}}. Please create a fresh return in the Myntra App selecting 'Different product was delivered' as the return reason."`,
+      },
+      'Scenario 1 (2.B): SDA failed to upload images + WPR + Outside window (Images available)': {
+        agentGuidance: [
+          '1. Do NOT click Create Incident in Agent Assist. Create return with Reason "Different product was delivered, DPWD, 9" & Sub-reason "Different product was delivered, DPD, 7".',
+          '2. Auto task is generated -> add image INC ID in task notes -> share EXACT Task TAT (date & time).',
+          '3. Tagging: Tag under auto task.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — SDA Failed Images + WPR Outside Window]
+
+"Using your shared images, I have created the return for {{productName}} ({{orderId}}), {{customerName}}. Our team will review it and update you by [Exact Task TAT Date & Time]."`,
+      },
+      'Scenario 1 (3): SDA failed to upload images + NOT Wrong Product': {
+        agentGuidance: [
+          '1. Confirm SDA failed to upload images and Cx confirms it is NOT a Wrong Product.',
+          '2. Raise the task and share EXACT Task TAT (date & time).',
+          '3. Tagging (Agent Assist): Return/Exchange###Why is my return rejected/put on hold?###Wrong Product.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — SDA Failed Images + Not WPR]
+
+"Since the pickup executive could not upload the verification images for {{productName}} ({{orderId}}), {{customerName}}, I have raised a priority review ticket and you will get an update by [Exact Task TAT Date & Time]."`,
+      },
+      'Scenario 2 (2.1): SDA image shows wrong product handed over + Cx claims WPR': {
+        agentGuidance: [
+          'A > Within return window: Decline on-hold RID -> ask Cx to create return with "Different product was delivered". Tag (SMART Assist): Return/Exchange###How do I return/exchange this item?###Incorrect Reason selected while Return creation.',
+          'B > Outside return window (Images NOT available): Probe images via Help Text. Tag: Return/Exchange###Pickup/Exchange serviceability/policy###ROH Cases - Probed for more information.',
+          'B > Outside return window (Images Available): Create return DPWD,9 / DPD,7 (do NOT click Create Incident) -> add image INC ID in notes -> share EXACT Task TAT (date & time).',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — SDA Image Wrong Product + Cx Claims WPR]
+
+"To resolve this for {{productName}} ({{orderId}}), {{customerName}}, [Within window: please recreate the return with 'Different product was delivered' / Outside window: please share clear product images so we can raise the review and share an update by Exact Task TAT]."`,
+      },
+      'Scenario 2 (2.2): SDA image shows wrong product + Cx claims CORRECT product': {
+        agentGuidance: [
+          'Scenario A (1st time, Within window): Decline on-hold RID & create return with Reason "I changed my mind, ICMM, 7" / Sub-reason "I do not need it anymore, IDNA, 19". Tag (SMART Assist): Return/Exchange###How do I return/exchange this item?###Incorrect Reason selected while Return creation (SA Level: Item) -> share Pickup & QC TAT.',
+          'Scenario A (1st time, Outside window): Probe images (48h TAT, ROH Cases - Probed for more information) -> once clear images received, create return DPWD,9 / DPD,7, add INC ID, share exact Task TAT.',
+          'Scenario B (2nd time same issue): Raise task -> Tag (Agent Assist): Return/Exchange###Why is my return rejected/put on hold?###Wrong Product | SA Level: Return | Queue: Outbound | Status: Pending -> share EXACT Task TAT.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — SDA Image Wrong, Cx Claims Correct Product]
+
+"I have updated your return for {{productName}} ({{orderId}}), {{customerName}}. [1st time within window: A fresh return has been created; pickup & QC will follow standard timelines / 2nd time: A priority ticket has been raised with update by Exact Task TAT]."`,
+      },
+      'Scenario 3: SDA uploaded image matches with PDP': {
+        agentGuidance: [
+          '1. Raise the Task & share EXACT Task TAT (date & time).',
+          '2. Tagging (Agent Assist): Return/Exchange###Why is my return rejected/put on hold?###Wrong Product.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — SDA Image Matches PDP]
+
+"I have raised a priority review ticket for {{productName}} ({{orderId}}), {{customerName}}, as the uploaded image matches the product page. You will receive an update by [Exact Task TAT Date & Time]."`,
+      },
+    },
     keywords: [
-      'email support',
-      'support@myntra.com',
-      'callback',
-      'call back',
-      'call now',
-      'chat support',
+      'sda failed to upload',
+      'return on hold wrong product',
+      'icmm',
+      'idna',
+      'matches with pdp',
+      'wrong product handed over',
     ],
     mandatoryChecks: [
-      'For Email Support: Ask Cx to email support@myntra.com with issue description, Order ID, and product/price tag images (24h response TAT).',
-      'For Call Back on Chat: Inform Cx that chat support cannot initiate outbound calls; guide them to Profile -> Help Center -> Contact Us -> Call Now.',
+      'Non-PPMP Barcode: Barcode image is NOT mandatory for L1 while creating WPR task (L2 will follow up if needed).',
+      'Auto Task Open: If auto task is already raised and open, ask Cx to wait until Task TAT.',
+      '15-Day ROH/EOH Window & Post-Approval Invoice Interchange rules apply.',
     ],
     agentGuidance: [
-      'Issue Type (Email Support): Other > Follow up > Callback - Email.',
+      'Select exact Scenario (1 / 2.1 / 2.2 / 3) above for exact steps, tagging, and script.',
     ],
-    emailSubject: 'Email Support / Callback — Voice / Chat Script',
-    emailTemplate: `[CHAT / VOICE SCRIPT — Email Support & Callback]
+    emailSubject: 'Return on Hold (WPR / SDA Images) — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Return on Hold (WPR / SDA Images)]
 
-[Email Support]:
-"Please send an email to support@myntra.com with a detailed description of the issue, your Order ID ({{orderId}}), and relevant product/price tag images. Our team will respond within 24 hours."
+"Please select the exact Scenario (1 / 2.1 / 2.2 / 3) above."`,
+    source: 'sop-excel',
+    lobs: ['voice', 'chat'],
+  },
+  {
+    id: 'voice-chat-free-item-wrong-delivered',
+    category: 'Return / Exchange',
+    scenario: 'Free Item Wrong Delivered',
+    keywords: [
+      'free item',
+      'free_item_wrong',
+      'free gift',
+      'wrong free item',
+    ],
+    mandatoryChecks: [
+      'Do NOT ask the customer to create a return for the Free Item.',
+      'Mandatory Code in Notes: Add "FREE_ITEM_WRONG" in the task/incident notes.',
+    ],
+    agentGuidance: [
+      '1. Apologize to the customer for the hassle caused.',
+      '2. Inform Cx that a complaint has been registered and share the Task TAT.',
+      '3. Raise Wrong Product Task: Task Category: RETURN###Non-returnable products###Wrong product received | Logic Selector: Issue type = WRONG_PRODUCT, Probing valid = NA, Non returnable = NA.',
+      '4. Tagging: Return/Exchange###How do I return/exchange this item?###Wrong Product Received | SA Level: Item.',
+      '5. Article: AA_Free Item Delivered Wrong - [L1 (C,E,IB),HC,SM,L1.5].',
+    ],
+    emailSubject: 'Free Item Wrong Delivered — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Free Item Wrong Delivered]
 
-[Call Back Request in Chat]:
-"We apologize for the inconvenience, but we are currently connected via chat support and cannot initiate an outbound phone call. To connect with voice support, please go to Profile -> Help Center -> select your issue -> Contact Us -> Call Now."`,
+"I sincerely apologize for the hassle with the free item in your order {{orderId}}, {{customerName}}. You do not need to create a return for it—I have registered a priority complaint on your behalf, and our team will share an update within [Task TAT]."`,
+    source: 'sop-excel',
+    lobs: ['voice', 'chat'],
+  },
+  {
+    id: 'voice-chat-wrong-product-received-exchange',
+    category: 'Return / Exchange',
+    scenario: 'Wrong product received Exchange',
+    subScenarios: [
+      'Scenario 1: Exchange created (not on hold), wrong reason selected',
+      'Scenario 2: Wrong reason selected & Exchange on hold for WPR (or doorstep hold)',
+      'Scenario 3: Exchange NOT created (cancelled/RTO or no-return coupon)',
+      'Scenario 4: Issue creating exchange / Non-Ret / Breached / Invoice interchange',
+    ],
+    subScenarioDetails: {
+      'Scenario 1: Exchange created (not on hold), wrong reason selected': {
+        agentGuidance: [
+          '1. Precheck: Product in-stock & pincode serviceable? If NO -> ask Cx to contact back if exchange goes on hold at delivery. If YES & eligible:',
+          '2. Cancel current exchange (or ask Cx to cancel; if both unable, follow Order Cancellation SOP).',
+          '3. Guide Cx on App to create WPR Exchange: Profile > Orders > Item > Exchange > Primary: "Different product (Not what I ordered)" > Secondary: "Received a completely different product" > Upload Images > Confirm > Done.',
+          '4. Tagging (Agent Assist): Return/Exchange###How do I return/exchange this item?###Incorrect Reason selected while return creation.',
+          '5. Article: Guided Exchange WPR.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — WPR Exchange (Wrong Reason Selected)]
+
+"Let's cancel the current exchange and place a fresh exchange selecting 'Different product (Not what I ordered)' -> 'Received a completely different product' with product images in the Myntra App."`,
+      },
+      'Scenario 2: Wrong reason selected & Exchange on hold for WPR (or doorstep hold)': {
+        agentGuidance: [
+          '1. Raise the task and share EXACT Task TAT and Task due time (e.g., 21st Aug 6:15 PM).',
+          '2. Tagging (SMART Assist): Return/Exchange###Why is my Exchange rejected/put on hold?###Wrong Product Received | Task: Exchange###Non-returnable products###Wrong product received | SA Level: Item (Parent Order).',
+          '3. Article: Guided Exchange WPR.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Exchange On Hold for WPR]
+
+"I have raised a priority ticket for your on-hold exchange on {{productName}} ({{orderId}}), {{customerName}}. You will receive an update by [Exact Task TAT Date & Time]."`,
+      },
+      'Scenario 3: Exchange NOT created (cancelled/RTO or no-return coupon)': {
+        agentGuidance: [
+          '1. Check eligibility (exchangeable, within window, no tech issues).',
+          '2. If Eligible: Guide Cx on App to place WPR exchange (Different product -> Received a completely different product -> Upload Images). Tag (Agent Assist): Return/Exchange###How do I return/exchange this item?###Incorrect Reason selected while Return creation.',
+          '3. If Ineligible (non-exchangeable / tech issue / window breached): Follow Scenario 4.',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Exchange Not Created (WPR)]
+
+"Please create an exchange in the Myntra App under Orders -> Exchange -> 'Different product (Not what I ordered)' -> 'Received a completely different product' and upload clear product images."`,
+      },
+      'Scenario 4: Issue creating exchange / Non-Ret / Breached / Invoice interchange': {
+        agentGuidance: [
+          'A) If product IS returnable: Request Cx to place a return (Guided Return WPR SOP); if exchange period breached follow breached SOP.',
+          'B) If breached & Non-Ret/Non-Ex/Only-Exchangeable/Invoice Interchange: Request JPG images via Help Text (PPMP: product + brand; Non-PPMP: product + barcode) -> inform 48h resolution post images. Tag (SMART Assist): Return/Exchange > Pickup/Exchange serviceability/policy > ROH Cases - Probed for more information.',
+          'Once images received: Create return DPWD,9 / DPD,7 -> add image INC ID in notes (note invoice interchange if applicable) -> share EXACT 24h Task TAT (date & time).',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Exchange Issue / Breached / Non-Returnable]
+
+"Please share clear JPG images of the complete {{productName}} along with the [brand tag (PPMP) / barcode (Non-PPMP)] via the Help Text link. We will provide a resolution within 48 hours of receiving the images."`,
+      },
+    },
+    keywords: [
+      'wrong product received exchange',
+      'guided exchange wpr',
+      'exchange on hold',
+      'parent item level',
+      'smart checks',
+      'no return coupon',
+    ],
+    mandatoryChecks: [
+      'If Exchange is correctly put on hold & not approved yet: Do NOT create Disputing-Delivery attempt task.',
+      'Mandatory SMART Checks for Ekart / Ekart E2E / FKL.',
+      'Raise all exchange-related issues at Parent Item level.',
+      'Exchange approved before APD -> share APD; on/after APD -> follow AA_Delayed Delivery SOP.',
+      'Gold coin / Fine Jewellery / Ray-Ban Meta Glasses / OBD: follow respective articles.',
+    ],
+    agentGuidance: [
+      'Step 1: Check exchange creation status -> Step 2: Check exchange reason correctness -> Select Scenario 1–4 above.',
+      'Article: Guided Exchange WPR - Exchange not created || Exchange on hold || Incorrect reason selected.',
+    ],
+    emailSubject: 'Wrong Product Exchange — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — Wrong Product Exchange]
+
+"Please select Scenario 1, 2, 3, or 4 above."`,
+    source: 'sop-excel',
+    lobs: ['voice', 'chat'],
+  },
+  {
+    id: 'voice-chat-roh-approved',
+    category: 'Return / Exchange',
+    scenario: 'ROH Approved',
+    keywords: [
+      'roh approved',
+      'roh - approved',
+      'claim approved',
+      'parent task follow-up',
+      'auto task awaiting backend',
+    ],
+    mandatoryChecks: [
+      'Applies after creating a parent task for investigating the concern.',
+      'For WPR / Price-tag / Seal-tag: Refer to article "WPR/Price-Tag/Seal-tag Missing _Auto task is created Awaiting Backend Resolution".',
+    ],
+    agentGuidance: [
+      'Applies to: (1) Claim Approved + Active Return/Exchange + On-Hold, (2) Claim Approved + Active Return/Exchange + Not On-Hold + Not Approved, (3) Claim Approved + Active RID/Exchange Not Available.',
+      'Action: Raise an ROH-approved task and share the Task TAT.',
+      'Tagging: Return/Exchange - Where is my pickup? - ROH - Approved.',
+      'Article: AA_Parent Task [ROH] Follow-UP SOP - [L1 (C,E,IB),HC,SM,L1.5].',
+    ],
+    emailSubject: 'ROH Claim Approved — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — ROH Approved]
+
+"Good news, {{customerName}}—your claim for {{productName}} ({{orderId}}) has been approved. I have raised a priority ROH-Approved pickup/approval task so your return/exchange proceeds smoothly. You will receive an update within [Task TAT]."`,
+    source: 'sop-excel',
+    lobs: ['voice', 'chat'],
+  },
+  {
+    id: 'voice-chat-rid-not-picked-up-1st-instance',
+    category: 'Pickup / Return',
+    scenario: 'RID not getting picked up 1st instance',
+    subScenarios: [
+      'Return NOT approved within 10 minutes of creation',
+      '1st Instance: Approved RID Declined OR Post-Months Cx Unavailability Exception',
+    ],
+    subScenarioDetails: {
+      'Return NOT approved within 10 minutes of creation': {
+        agentGuidance: [
+          '1. Approval did not flow to SDA within 10 mins, so pickup will not happen.',
+          '2. Raise Cancel task & share Task TAT.',
+          '3. Tagging: Return/Exchange###Cancel my Return/Exchange###Unable To Cancel Return | Task: Pick-Up###Return###Cancellation | SA Level: Return | Queue: Outbound | Status: Pending.',
+          '4. Article: AA_Approved RID Not getting picked up 1st Instance - [L1 (C,E,IB),HC,SM,L1.5].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — RID Not Approved Within 10 Mins]
+
+"Since the return approval could not sync with the pickup partner for {{productName}} ({{orderId}}), {{customerName}}, I have raised a priority cancellation/re-initiation task. Please do NOT create a new return from your end—we will update you within [Task TAT]."`,
+      },
+      '1st Instance: Approved RID Declined OR Post-Months Cx Unavailability Exception': {
+        agentGuidance: [
+          '1. Verify if approved RID is declined for the 1st instance OR Cx reached out post several months due to Cx attribute (check Issue logs for previous exceptions; accommodate as ONE-time exception and inform Cx clearly).',
+          '2. Take ROH-Approved task & add clear notes in INC/Task; apologize and share Task TAT.',
+          '3. Tagging: Return/Exchange###Where is my pickup?###ROH - Approved | Task: Return/Exchange###Approve###ROH-Approved | SA Level: Item | Queue: Outbound | Status: Pending.',
+          '4. Article: AA_Approved RID Not getting picked up 1st Instance - [L1 (C,E,IB),HC,SM,L1.5].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Approved RID Not Picked Up (1st Instance)]
+
+"I apologize for the inconvenience with your pickup for {{productName}} ({{orderId}}), {{customerName}}. I have raised a priority ROH-Approved pickup task for you [if post-months: as a one-time exception]. Please do not create a new return from your app—you will receive an update within [Task TAT]."`,
+      },
+    },
+    keywords: [
+      'rid not getting picked up',
+      '1st instance',
+      '10 minutes',
+      'approved rid declined',
+      'one time exception',
+      'ek shipment tracker',
+    ],
+    mandatoryChecks: [
+      '10-Minute Rule: Return approval must be within 10 mins of creation to flow to SDA (check Pickup Details comments; no approval time/agent = auto-approved return, mostly 3PL).',
+      'Guide Cx NOT to create a return from their end (causes pickup hassle).',
+      'Post-Months Cx Unavailability (medical/travel): Check Issue logs for prior exceptions; accommodate as ONE-time exception & inform Cx clearly.',
+      'Refer to EK Shipment Tracker for FKL/EK_E2E returns.',
+    ],
+    agentGuidance: [
+      'Select sub-scenario above: Not approved within 10 mins vs 1st Instance Declined / One-time Exception.',
+      'Article: AA_Approved RID Not getting picked up 1st Instance - [L1 (C,E,IB),HC,SM,L1.5].',
+    ],
+    emailSubject: 'Approved Return Pickup (1st Instance) — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — RID Not Picked Up (1st Instance)]
+
+"Please select the exact sub-scenario above."`,
+    source: 'sop-excel',
+    lobs: ['voice', 'chat'],
+  },
+  {
+    id: 'voice-chat-rid-not-picked-up-2nd-instance',
+    category: 'Pickup / Return',
+    scenario: 'RID not getting picked up 2nd instance',
+    subScenarios: [
+      'Return NOT approved within 10 minutes of creation',
+      '2nd Instance or more: Approved RID is Declined',
+    ],
+    subScenarioDetails: {
+      'Return NOT approved within 10 minutes of creation': {
+        agentGuidance: [
+          '1. Raise Cancel task & share Task TAT.',
+          '2. Tagging: Return/Exchange###Cancel my Return/Exchange###Unable To Cancel Return | Task: Pick-Up###Return###Cancellation | SA Level: Return | Queue: Outbound | Status: Pending.',
+          '3. Article: AA_Approved RID Not getting picked up 2nd Instance - [L1 (C,E,IB),HC,SM,L1.5].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — RID Not Approved Within 10 Mins]
+
+"Since the return approval did not flow to the pickup partner for {{productName}} ({{orderId}}), {{customerName}}, I have raised a priority task. Please do not create a new return yourself—you will get an update within [Task TAT]."`,
+      },
+      '2nd Instance or more: Approved RID is Declined': {
+        agentGuidance: [
+          '1. Take "Approved RID not getting Picked" task (flows to L2 Team; L2 creates a newly approved return & sends communication).',
+          '2. Add clear notes in INC/Task, apologize, and share Task TAT.',
+          '3. Tagging: Return/Exchange###Where is my pickup?###Approved RID not getting Picked | Task: Return/Exchange###Approve###Approved RID not getting Picked | SA Level: Item | Queue: Outbound | Status: Pending.',
+          '4. Article: AA_Approved RID Not getting picked up 2nd Instance - [L1 (C,E,IB),HC,SM,L1.5].',
+        ],
+        emailTemplate: `[VOICE / CHAT SCRIPT — Approved RID Not Picked Up (2nd Instance)]
+
+"I sincerely apologize that your approved return for {{productName}} ({{orderId}}) was declined again, {{customerName}}. I have escalated this to our L2 team to create a newly approved return—please do not create one on your end. You will receive an update within [Task TAT]."`,
+      },
+    },
+    keywords: [
+      'rid not getting picked up',
+      '2nd instance',
+      'approved rid not getting picked',
+      'l2 team',
+      '10 minutes',
+    ],
+    mandatoryChecks: [
+      '10-Minute Rule & Auto-Approved (3PL) check apply.',
+      'Guide Cx NOT to create a return from their end.',
+      'Task flows to L2 Team who creates a newly approved return and sends communication.',
+    ],
+    agentGuidance: [
+      'Select sub-scenario above: Not approved within 10 mins vs 2nd+ Instance Declined.',
+      'Article: AA_Approved RID Not getting picked up 2nd Instance - [L1 (C,E,IB),HC,SM,L1.5].',
+    ],
+    emailSubject: 'Approved Return Pickup (2nd Instance) — Order {{orderId}}',
+    emailTemplate: `[VOICE / CHAT SCRIPT — RID Not Picked Up (2nd Instance)]
+
+"Please select the exact sub-scenario above."`,
+    source: 'sop-excel',
+    lobs: ['voice', 'chat'],
+  },
+  {
+    id: 'voice-chat-incomplete-call',
+    category: 'Voice / Redial',
+    scenario: 'Incomplete Call',
+    subScenarios: [
+      'Scenario 1/4/5: Unable to hear / Agent not audible / Voice disturbance',
+      'Scenario 2/6/8: Call drop / Disconnection on hold / Blank call',
+      'Scenario 3/7: System issue (Ameyo / Agent system restart or froze)',
+    ],
+    subScenarioDetails: {
+      'Scenario 1/4/5: Unable to hear / Agent not audible / Voice disturbance': {
+        agentGuidance: [
+          '1. Issue THREE warnings (modified per scenario: Cx unresponsive, Cx cannot hear agent, or voice disturbance).',
+          '2. If issue persists, request RTM to disconnect the call.',
+          '3. Tagging: Other###Incomplete Call/Email###Unable to hear/Manual disconnect.',
+          '4. Article: 7002: LOB and Tool Specific SOPs > L1 > Inbound/calls > Incomplete Call.',
+        ],
+        emailTemplate: `[VOICE SCRIPT — 3 Warnings Before RTM Disconnect]
+
+Warning 1: "Hello, am I audible? I'm unable to hear you clearly—could you please confirm if you can hear me?"
+Warning 2: "Hello, I still cannot hear you clearly due to voice/network disturbance. Please check your connection."
+Warning 3: "As I am unable to hear any response after multiple checks, I will have to disconnect this call. Please feel free to reach out again."`,
+      },
+      'Scenario 2/6/8: Call drop / Disconnection on hold / Blank call': {
+        agentGuidance: [
+          '1. Applies to: Call Disconnection on Hold (Cx disconnects or unable to unhold), Blank/Prank call (no response / no VOC), or Call Drop in between conversation.',
+          '2. Capture VOC in Notes if aware of VOC (points 2, 3, 4) and send In-App communication if call dropped in between.',
+          '3. Tagging: Other###Incomplete Call/Email###Call Drop.',
+          '4. Article: 7002: LOB and Tool Specific SOPs > L1 > Inbound/calls > Incomplete Call.',
+        ],
+        emailTemplate: `[IN-APP COMMUNICATION — Call Drop]
+
+"We noticed our call got disconnected midway. If you still need assistance with your concern, please reach out to us via the Help Center on the Myntra App or Website."`,
+      },
+      'Scenario 3/7: System issue (Ameyo / Agent system restart or froze)': {
+        agentGuidance: [
+          '1. Applies when call disconnects due to Ameyo issue on floor or Agent system issue (system restart, screen froze, Ameyo crash).',
+          '2. Capture VOC in Notes if aware of VOC and send In-App communication if dropped mid-conversation.',
+          '3. Tagging: Other###Incomplete Call/Email###System Issue.',
+          '4. Article: 7002: LOB and Tool Specific SOPs > L1 > Inbound/calls > Incomplete Call.',
+        ],
+        emailTemplate: `[IN-APP COMMUNICATION — System Issue Disconnect]
+
+"Apologies—our call got disconnected due to a technical system issue. Please feel free to connect with us again via the Help Center if your query is still unresolved."`,
+      },
+    },
+    keywords: [
+      'incomplete call',
+      'call drop',
+      'unable to hear',
+      'manual disconnect',
+      'blank call',
+      'system issue',
+      'ameyo',
+      'rtm',
+      '3 warnings',
+      'voice disturbance',
+    ],
+    mandatoryChecks: [
+      'VOC Capture: Capture VOC in Notes for Incomplete Call scenarios 2, 3 & 4 even when disposed as Call Drop for the next agent.',
+      'Dispose as Call Drop ONLY when: (1) Not aware of VOC, (2) Aware of VOC — not acknowledged & no action, (3) Aware of VOC — acknowledged, no action, (4) Aware of VOC — acknowledged & action informed, possible outcome not shared.',
+      'Dispose as per VOC when: Aware of VOC + acknowledged + action taken (with/without TAT shared).',
+      'Mandatory In-App Communication: Whenever a call drops in between, send In-App communication to the customer.',
+    ],
+    agentGuidance: [
+      'Select exact Scenario above: Unable to hear/Voice disturbance (3 warnings + RTM) | Call Drop/Hold/Blank | System Issue.',
+      'Article: 7002: LOB and Tool Specific SOPs > L1 > Inbound/calls > Incomplete Call.',
+    ],
+    emailSubject: 'Incomplete Call / Call Drop — Myntra Support',
+    emailTemplate: `[VOICE / IN-APP SCRIPT — Incomplete Call]
+
+"Please select the exact Incomplete Call scenario above."`,
     source: 'sop-excel',
     lobs: ['voice', 'chat'],
   },

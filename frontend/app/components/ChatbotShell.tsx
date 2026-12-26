@@ -291,9 +291,14 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
     return [{ name: "All", count: scenarios.length }, ...sorted];
   }, [scenarios]);
 
+  const isVoiceOrChat = lob === "voice" || lob === "chat";
+
   useEffect(() => {
     const el = categoryScrollRef.current;
-    if (!el || categoryEntries.length <= 1) return;
+    const itemCount = isVoiceOrChat
+      ? scenarios.length + 1
+      : categoryEntries.length;
+    if (!el || itemCount <= 1) return;
 
     let rafId = 0;
     let direction = 1;
@@ -325,7 +330,7 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [categoryEntries.length]);
+  }, [categoryEntries.length, scenarios.length, isVoiceOrChat]);
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-slate-50 font-sans text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
@@ -393,8 +398,8 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
           </div>
         </header>
 
-        {/* Horizontal SOP Categories Strip */}
-        {categoryEntries.length > 1 && (
+        {/* Horizontal SOP Categories / Voice & Chat 14 SOPs Strip */}
+        {(isVoiceOrChat ? scenarios.length > 0 : categoryEntries.length > 1) && (
           <div className="border-b border-slate-200/80 bg-white/90 px-4 py-2.5 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/90 sm:px-6">
             <div
               ref={categoryScrollRef}
@@ -412,41 +417,96 @@ export function ChatbotShell({ lob = "email" }: ChatbotShellProps) {
               }}
               className="category-scroll flex items-center gap-1.5 overflow-x-auto pb-1.5"
             >
-              {categoryEntries.map(({ name, count }) => {
-                const isSelected = activeCategory === name;
-                const meta = getCategoryMeta(name);
-                return (
+              {isVoiceOrChat ? (
+                <>
                   <button
-                    key={name}
                     type="button"
                     onClick={() => {
-                      setActiveCategory(name);
+                      setActiveCategory("All");
                       setSearchQuery("");
                     }}
                     className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                      isSelected
+                      activeCategory === "All"
                         ? "bg-gradient-to-r from-red-600 to-red-500 text-white shadow-sm shadow-red-600/25 ring-1 ring-red-400/40"
                         : "bg-slate-200/85 text-slate-800 ring-1 ring-slate-300 hover:bg-slate-300/80 hover:text-slate-950"
                     }`}
                   >
                     <span
-                      className={isSelected ? "text-white" : meta.lightIconColor}
+                      className={
+                        activeCategory === "All"
+                          ? "text-white"
+                          : getCategoryMeta("All").lightIconColor
+                      }
                     >
-                      {meta.icon("h-3.5 w-3.5")}
+                      {getCategoryMeta("All").icon("h-3.5 w-3.5")}
                     </span>
-                    <span>{name}</span>
+                    <span>All</span>
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
-                        isSelected
+                        activeCategory === "All"
                           ? "bg-white/20 text-white"
                           : "bg-white text-slate-700 ring-1 ring-slate-300/80"
                       }`}
                     >
-                      {count}
+                      {scenarios.length}
                     </span>
                   </button>
-                );
-              })}
+                  {scenarios.map((s) => {
+                    const meta = getCategoryMeta(s.category);
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => sendMessage(s.scenario, s.id)}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-200/85 px-3 py-1.5 text-xs font-medium text-slate-800 ring-1 ring-slate-300 transition hover:bg-red-50 hover:text-red-700 hover:ring-red-300"
+                      >
+                        <span className={meta.lightIconColor}>
+                          {meta.icon("h-3.5 w-3.5")}
+                        </span>
+                        <span>{s.scenario}</span>
+                      </button>
+                    );
+                  })}
+                </>
+              ) : (
+                categoryEntries.map(({ name, count }) => {
+                  const isSelected = activeCategory === name;
+                  const meta = getCategoryMeta(name);
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => {
+                        setActiveCategory(name);
+                        setSearchQuery("");
+                      }}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                        isSelected
+                          ? "bg-gradient-to-r from-red-600 to-red-500 text-white shadow-sm shadow-red-600/25 ring-1 ring-red-400/40"
+                          : "bg-slate-200/85 text-slate-800 ring-1 ring-slate-300 hover:bg-slate-300/80 hover:text-slate-950"
+                      }`}
+                    >
+                      <span
+                        className={
+                          isSelected ? "text-white" : meta.lightIconColor
+                        }
+                      >
+                        {meta.icon("h-3.5 w-3.5")}
+                      </span>
+                      <span>{name}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
+                          isSelected
+                            ? "bg-white/20 text-white"
+                            : "bg-white text-slate-700 ring-1 ring-slate-300/80"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
             </div>
           </div>
         )}
